@@ -4,6 +4,9 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Lỗ Hoàng Tiến Đạt (David) — DevOps &amp; Platform Engineer</title>
+<!-- the same three boxes as the toolbar brand, inlined so the tab icon
+     costs no request and there is no favicon.ico 404 -->
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Crect x='1.5' y='2' width='9' height='6.5' rx='1' fill='%23dae8fc' stroke='%236c8ebf'/%3E%3Crect x='13.5' y='9' width='9' height='6.5' rx='1' fill='%23d5e8d4' stroke='%2382b366'/%3E%3Crect x='1.5' y='15.5' width='9' height='6.5' rx='1' fill='%23ffe6cc' stroke='%23d79b00'/%3E%3Cpath d='M10.5 5.3h3.5v6.9M10.5 18.7h3.5v-6.5' fill='none' stroke='%23888' stroke-width='1.1'/%3E%3C/svg%3E">
 <style>
 /* ============================================================
    Autodraw portfolio.
@@ -20,6 +23,8 @@
   --ink-dim:#64717d;
   --line:#4d5a66;
   --accent:#0088cf;
+  /* the callsign in the hero title — warm, so it reads off a blue card */
+  --hl:#b4530c;
   --chrome:#f6f6f7;
   --border:#e0e1e5;
   --shape-font:-apple-system,BlinkMacSystemFont,"SF Pro Display","Inter",
@@ -34,6 +39,7 @@ body.dark{
   --ink:#e7eaed;
   --ink-dim:#98a2ac;
   --line:#8d99a5;
+  --hl:#f2a65a;
   --chrome:#1c1d21;
   --border:#2c2e34;
 }
@@ -62,7 +68,7 @@ body::before{
     linear-gradient(90deg,var(--grid-minor) 1px,transparent 1px),
     linear-gradient(var(--grid-major) 1px,transparent 1px),
     linear-gradient(90deg,var(--grid-major) 1px,transparent 1px);
-  background-size:12px 12px,12px 12px,120px 120px,120px 120px;
+  background-size:36px 36px,36px 36px,360px 360px,360px 360px;
 }
 
 /* ---------- top strip ---------- */
@@ -111,7 +117,8 @@ body.dark .topbar{box-shadow:0 1px 14px rgba(0,0,0,.45)}
 
 /* ---------- left tool strip ---------- */
 .tools{
-  position:fixed;left:12px;top:50%;transform:translateY(-50%);z-index:40;
+  position:fixed;left:calc(12px + var(--pal-w));top:50%;
+  transform:translateY(-50%);z-index:40;transition:left .2s;
   display:flex;flex-direction:column;gap:4px;padding:5px;
   background:color-mix(in srgb,var(--chrome) 90%,transparent);
   backdrop-filter:blur(8px);
@@ -123,6 +130,100 @@ body.dark .topbar{box-shadow:0 1px 14px rgba(0,0,0,.45)}
 }
 .tool.on{background:var(--accent);color:#fff;border-color:var(--accent);box-shadow:0 2px 8px rgba(0,136,207,.35)}
 .tool svg{display:block}
+
+/* ---------- left shape palette ----------
+   drawio's shape panel, pared down to the icon picker. It is real
+   chrome, not decoration: while it is open the canvas loses that
+   much width, so the document's single zoom is computed around it
+   and every stage re-centres in what is left. */
+body{--pal-w:0px}
+body.pal-open{--pal-w:184px}
+.palette{
+  position:fixed;left:0;top:52px;bottom:30px;width:184px;z-index:41;
+  display:none;flex-direction:column;
+  background:color-mix(in srgb,var(--chrome) 94%,transparent);
+  backdrop-filter:blur(8px);
+  border-right:1px solid var(--border);
+  font-family:var(--ui-font);
+}
+body.pal-open .palette{display:flex}
+.palette > header{
+  flex:none;display:flex;align-items:center;gap:6px;
+  padding:9px 8px 8px 11px;border-bottom:1px solid var(--border);
+}
+.palette > header b{
+  font-size:10.5px;font-weight:700;letter-spacing:1.5px;
+  text-transform:uppercase;color:var(--ink-dim);
+}
+.palette > header .sp{flex:1}
+.pal-x{
+  width:20px;height:20px;display:grid;place-items:center;border-radius:3px;
+  background:none;border:1px solid transparent;color:var(--ink-dim);
+}
+.pal-x:hover{border-color:var(--border);color:var(--ink)}
+.pal-body{flex:1;overflow-y:auto;overscroll-behavior:contain;padding:3px 0 8px}
+.pal-sec > h4{
+  margin:0;padding:7px 11px 5px;display:flex;align-items:center;gap:5px;
+  font-size:10px;font-weight:700;letter-spacing:1px;text-transform:uppercase;
+  color:var(--ink-dim);user-select:none;
+}
+.pal-sec > h4 svg{flex:none;transition:transform .16s}
+.pal-sec.shut > h4 svg{transform:rotate(-90deg)}
+.pal-sec > h4:hover{color:var(--ink)}
+.pal-grid{display:flex;flex-wrap:wrap;gap:7px;padding:2px 11px 8px}
+.pal-sec.shut .pal-grid{display:none}
+.pal-grid .ic{--h:26px;cursor:grab;touch-action:none}
+.pal-grid .ic:hover{outline:1.5px solid var(--accent);outline-offset:2px}
+.palette > footer{
+  flex:none;padding:7px 11px;border-top:1px solid var(--border);
+  font-size:9.5px;line-height:1.55;color:var(--ink-dim);
+}
+.palette > footer kbd{
+  font-family:ui-monospace,Menlo,monospace;font-size:9px;
+  border:1px solid var(--border);border-radius:3px;padding:0 3px;
+}
+/* the tab that reopens a collapsed panel */
+.pal-tab{
+  position:fixed;left:0;top:50%;transform:translateY(-50%);z-index:41;
+  padding:11px 6px;writing-mode:vertical-rl;
+  background:color-mix(in srgb,var(--chrome) 92%,transparent);
+  backdrop-filter:blur(8px);
+  border:1px solid var(--border);border-left:none;border-radius:0 6px 6px 0;
+  font-family:var(--ui-font);font-size:9.5px;font-weight:600;letter-spacing:1.4px;
+  text-transform:uppercase;color:var(--ink-dim);
+}
+.pal-tab:hover{color:var(--ink)}
+body.pal-open .pal-tab{display:none}
+
+/* ---------- a dropped icon, now part of the drawing ---------- */
+.sticker{
+  position:absolute;z-index:5;display:flex;flex-direction:column;
+  align-items:center;gap:4px;padding:5px 7px;border-radius:4px;
+  cursor:grab;touch-action:none;
+}
+.sticker .ic{--h:38px;pointer-events:none}
+.sticker > b{
+  font-family:var(--shape-font);font-size:10.5px;font-weight:600;
+  color:var(--ink);white-space:nowrap;pointer-events:none;
+}
+.sticker:hover{outline:1px dashed color-mix(in srgb,var(--accent) 70%,transparent)}
+.sticker.pick{outline:1.5px dashed var(--accent)}
+.sticker.drag{cursor:grabbing;opacity:.92}
+.sticker .hd{
+  position:absolute;width:5px;height:5px;border-radius:1px;
+  background:var(--accent);border:1px solid #fff;opacity:0;
+}
+.sticker.pick .hd{opacity:1}
+.sticker .hd.tl{left:-3px;top:-3px}
+.sticker .hd.tr{right:-3px;top:-3px}
+.sticker .hd.bl{left:-3px;bottom:-3px}
+.sticker .hd.br{right:-3px;bottom:-3px}
+/* what follows the pointer between panel and canvas */
+.pal-ghost{
+  position:fixed;z-index:80;pointer-events:none;
+  transform:translate(-50%,-50%) scale(1.15);opacity:.9;
+  filter:drop-shadow(0 6px 14px rgba(0,0,0,.3));
+}
 
 /* ---------- right scene nav ---------- */
 .nav{
@@ -166,7 +267,15 @@ body.dark .topbar{box-shadow:0 1px 14px rgba(0,0,0,.45)}
 
 /* ---------- scenes ---------- */
 .scene{position:relative;z-index:1}
-.sticky{position:sticky;top:0;height:100vh;display:grid;place-items:center;overflow:hidden}
+.sticky{
+  position:sticky;top:0;height:100vh;display:grid;place-items:center;
+  overflow:hidden;padding-left:var(--pal-w);
+  /* No vertical padding on purpose. The stage is scaled about its own
+     centre, so its on-screen position follows its UNSCALED box — pad
+     this box smaller than that and Chrome pins the overflow to the top
+     edge, dropping the scaled page ~60px. The chrome is cleared with a
+     translate in layout() instead; see CHROME_NUDGE. */
+}
 .stage{
   position:relative;transform-origin:center center;font-family:var(--shape-font);
   will-change:transform;backface-visibility:hidden;
@@ -248,12 +357,62 @@ body.dark .ic{box-shadow:inset 0 0 0 1px rgba(255,255,255,.16)}
 body.dark .ic.pic{background:#f4f5f7;box-shadow:inset 0 0 0 1px rgba(0,0,0,.25)}
 /* artwork that already carries its own silhouette (AWS badges) needs no plate */
 .ic.bare{background:none !important;box-shadow:none !important;padding:0;border-radius:0}
+
+/* ---------- standard project artwork (CNCF set) ----------
+   These arrive at every imaginable size and ratio: some square,
+   some portrait, some with their own background, some a single
+   flat colour, some a gradient. One square plate normalises the
+   lot — the artwork is contained inside it, never cropped, and
+   the plate is tinted and edged in that icon's own main colour
+   so a wall of them still reads as one library. */
+.ic.art{
+  background:color-mix(in srgb,var(--ic-edge,#888) 13%,#fff);
+  box-shadow:inset 0 0 0 1.5px color-mix(in srgb,var(--ic-edge,#888) 42%,transparent);
+  padding:calc(var(--h) * .14);border-radius:calc(var(--h) * .22);
+}
+body.dark .ic.art{
+  /* colour artwork needs a light backing to stay legible on a dark
+     canvas, the same reason .ic.pic keeps its plate in dark mode */
+  background:color-mix(in srgb,var(--ic-edge,#888) 15%,#eef1f4);
+  box-shadow:inset 0 0 0 1.5px color-mix(in srgb,var(--ic-edge,#888) 55%,transparent);
+}
+.ic.art img{width:100%;height:100%;object-fit:contain;display:block}
+/* artwork that already carries its own background — the AWS service
+   icons are a square with their category gradient baked in. Dropping
+   those onto another plate would frame a frame, so they run
+   edge to edge and the tile's own radius clips them. */
+.ic.art.full{
+  padding:0;overflow:hidden;background:none;
+  box-shadow:inset 0 0 0 1px rgba(0,0,0,.14);
+}
+body.dark .ic.art.full{box-shadow:inset 0 0 0 1px rgba(255,255,255,.2)}
+.ic.art.full img{object-fit:cover}
+
+/* no standard artwork yet — say so, rather than ship a lookalike */
+.ic.q{
+  background:transparent;color:var(--ink-dim);
+  box-shadow:inset 0 0 0 1.5px color-mix(in srgb,var(--ink-dim) 38%,transparent);
+  border-radius:calc(var(--h) * .22);font-weight:800;
+  font-size:calc(var(--h) * .52);letter-spacing:0;
+}
+body.dark .ic.q{box-shadow:inset 0 0 0 1.5px color-mix(in srgb,var(--ink-dim) 45%,transparent)}
 /* caption rows stay compact whatever tier the icon is */
 .shp .cap .ic{--h:24px}
 .shp > .ic-badge{position:absolute;top:11px;right:13px;z-index:2}
 .shp.badge-mid > .ic-badge{top:50%;transform:translateY(-50%)}
 .shp .cap .ic{margin-right:1px}
 .icrow{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+/* a mark with the discipline it stands for underneath */
+.icdef{display:flex;flex-direction:column;align-items:center;gap:5px}
+.icdef > i{
+  font-family:var(--ui-font);font-style:normal;font-size:9px;font-weight:700;
+  letter-spacing:.6px;text-transform:uppercase;white-space:nowrap;
+  color:color-mix(in srgb,var(--ink) 62%,transparent);
+}
+.icrow:has(.icdef){align-items:flex-start;gap:14px}
+/* the captions are wider than the marks, so the hero row needs the
+   tighter gap to stay on one line — must out-specify .shp.bigtext */
+.shp.bigtext .icrow:has(.icdef){gap:8px}
 .cols2{width:100%;column-count:2;column-gap:26px}
 .cols2 .ri{break-inside:avoid;margin-bottom:7px}
 
@@ -269,7 +428,31 @@ body.dark .ic.pic{background:#f4f5f7;box-shadow:inset 0 0 0 1px rgba(0,0,0,.25)}
   background:var(--f);border:1px solid var(--s);color:var(--ink);
 }
 .shp.drawing{background:color-mix(in srgb,var(--f) 45%,transparent)}
-.shp.rhombus,.shp.note,.shp.hex,.shp.cut{box-shadow:inset 0 0 0 1.5px var(--s)}
+/* ---------- outlining a clipped shape ----------
+   An inset box-shadow is a rectangular ring, so a clip-path keeps only
+   the parts of it that fall inside the silhouette: a hexagon came out
+   with a stroke along its flat top and bottom and nothing at all down
+   its four diagonals. So the outline is built from two layers instead
+   — the whole silhouette painted in the stroke colour, with the fill
+   floated on top inset by the stroke width and clipped to the same
+   polygon. Both sit at z-index -1, above the box's own background but
+   under its text. */
+.shp.rhombus,.shp.note,.shp.hex,.shp.cut{box-shadow:none}
+.shp.rhombus::before,.shp.note::before,.shp.hex::before,.shp.cut::before,
+.shp.rhombus::after,.shp.note::after,.shp.hex::after,.shp.cut::after{
+  content:"";position:absolute;z-index:-1;pointer-events:none;
+}
+.shp.rhombus::before,.shp.note::before,.shp.hex::before,.shp.cut::before{
+  inset:0;background:var(--s);           /* clipped by the parent */
+}
+.shp.rhombus::after,.shp.note::after,.shp.hex::after,.shp.cut::after{
+  inset:1.6px;background:var(--f);
+  /* the same polygon, resolved in a box 1.6px smaller all round */
+  clip-path:inherit;
+}
+.shp.drawing::after{background:color-mix(in srgb,var(--f) 45%,transparent)}
+/* the narrow renderer drops the clip paths and uses a plain border */
+body.narrow .shp::before,body.narrow .shp::after{display:none}
 
 /* ---------- photo gallery ----------
    Three thumbnails in the card; clicking one opens a preview styled
@@ -404,7 +587,11 @@ body.dark .selbox i{border-color:rgba(255,255,255,.9)}
                     calc(100% - 19px) 100%,19px 100%,0 50%);
   border:none !important;
 }
-.shp.hex > .body{padding-left:32px;padding-right:32px}
+/* The first and last lines sit where the hexagon is at its narrowest:
+   its left edge starts 13% in at the very top and only reaches 0 at
+   half height, so 32px of padding left the top line almost touching
+   the diagonal. 48 clears it with room to spare. */
+.shp.hex > .body{padding-left:48px;padding-right:48px}
 .shp.hex > .ic-badge{right:28px}
 /* loose collection: dashed outline, washed fill (drawio group) */
 .shp.group{
@@ -448,8 +635,10 @@ body.dark .shp.shadow{filter:drop-shadow(0 5px 16px rgba(0,0,0,.55))}
 .shp.center .body{align-items:center;justify-content:center;text-align:center;padding:8px}
 .shp .cap{
   height:40px;display:flex;align-items:center;gap:9px;padding:0 15px;
-  font-size:13px;font-weight:800;letter-spacing:.4px;
+  font-size:12.5px;font-weight:800;letter-spacing:1.3px;text-transform:uppercase;
 }
+/* the meta on the right stays sentence case — it is a note, not a title */
+.shp .cap .meta{text-transform:none;letter-spacing:.2px}
 .shp .cap .meta{margin-left:auto;font-weight:400;font-size:11.5px;opacity:.72}
 .shp .lane-h{position:absolute;left:0;top:0;bottom:0;width:30px;display:grid;place-items:center}
 .shp .lane-h span{
@@ -469,6 +658,8 @@ body.dark .shp.shadow{filter:drop-shadow(0 5px 16px rgba(0,0,0,.55))}
 /* text inside shapes */
 .ln{line-height:1.35;white-space:pre-wrap}
 .ln.h1{font-size:45px;font-weight:800;letter-spacing:-1.4px}
+/* picked out of the title in a warm hue — on a whole line or a span */
+.ln.hl,.ln .hl{color:var(--hl)}
 .ln.h2{font-size:21.5px;font-weight:700;letter-spacing:-.35px}
 .ln.h3{font-size:12.5px;font-weight:800;letter-spacing:1.5px;text-transform:uppercase;opacity:.9}
 .ln.big{font-size:38px;font-weight:800;letter-spacing:-1.3px;font-variant-numeric:tabular-nums}
@@ -476,13 +667,18 @@ body.dark .shp.shadow{filter:drop-shadow(0 5px 16px rgba(0,0,0,.55))}
 .ln.dim{font-size:12.5px;font-weight:500;color:color-mix(in srgb,var(--ink) 64%,transparent)}
 .ln.mono{font-family:ui-monospace,Menlo,monospace;font-size:13.5px}
 /* the title-page hero runs a size up across the board */
-.shp.bigtext .ln.h1{font-size:60px;letter-spacing:-2.1px;line-height:1.08}
+.shp.bigtext .ln.h1{font-size:40px;letter-spacing:-1.4px;line-height:1.12}
 .shp.bigtext .ln.h2{font-size:25px;letter-spacing:-.4px}
 .shp.bigtext .ln.dim{font-size:14px;line-height:1.45}
 .shp.bigtext .ri.p{font-size:16.5px;line-height:1.5}
 .shp.bigtext .ic.lg{--h:56px}
 .shp.bigtext .icrow{gap:12px;margin-top:4px}
-.shp.bigtext > .body{padding:22px 26px}
+/* the hero is sized to match the photo beside it, which leaves more
+   height than its text needs — so spread the lines down the card
+   instead of stacking them at the top over a block of dead space.
+   Every line has its height from the start (the typed ones begin as
+   empty line boxes), so nothing shifts while the page draws. */
+.shp.bigtext > .body{padding:26px 26px;justify-content:space-between}
 body.narrow .shp.bigtext .ln.h1{font-size:34px;letter-spacing:-1.2px}
 body.narrow .shp.bigtext .ln.h2{font-size:19px}
 body.narrow .shp.bigtext .ic.lg{--h:42px}
@@ -607,7 +803,7 @@ body.dark .youtag{background:#49555f}
 /* ---------- opening guide: a selected sticky note on the canvas ---------- */
 .intro{
   position:fixed;inset:0;z-index:35;display:grid;place-items:center;
-  pointer-events:none;
+  pointer-events:none;padding-left:var(--pal-w);
 }
 /* vignette so the grid falls back behind the note */
 .intro::before{
@@ -617,38 +813,41 @@ body.dark .youtag{background:#49555f}
     color-mix(in srgb,var(--bg) 60%,transparent) 55%, transparent 76%);
 }
 .intro .wrap{
+  /* the whole note — card, marching ants, handles and the parked
+     runner — scales as one piece, so its proportions stay put */
+  --intro-s:1.5;
   position:relative;
+  transform:scale(var(--intro-s));
   animation:introIn .75s cubic-bezier(.17,.84,.26,1) both;
 }
 @keyframes introIn{
-  from{opacity:0;transform:translateY(16px) scale(.95)}
-  to{opacity:1;transform:none}
+  from{opacity:0;transform:translateY(16px) scale(calc(var(--intro-s) * .95))}
+  to{opacity:1;transform:scale(var(--intro-s))}
 }
 /* the note itself — diagrams.net yellow, folded corner */
 .intro .card{
-  position:relative;width:min(88vw,470px);
+  /* the vw cap allows for the 1.5x above: 56 * 1.5 = 84vw */
+  position:relative;width:min(56vw,470px);
   padding:30px 36px 28px;text-align:center;
   background:var(--note-f);color:var(--note-ink);
   clip-path:polygon(0 0,calc(100% - 24px) 0,100% 24px,100% 100%,0 100%);
-  box-shadow:inset 0 0 0 1.5px var(--note-s);
   filter:drop-shadow(0 14px 30px rgba(0,0,0,.2));
   pointer-events:auto;cursor:pointer;
 }
+/* the folded corner is a clipped diagonal, so an inset box-shadow left
+   a gap exactly there — same two-layer outline as the canvas shapes */
+.intro .card::before,.intro .card::after{
+  content:"";position:absolute;z-index:-1;pointer-events:none;
+}
+.intro .card::before{inset:0;background:var(--note-s)}
+.intro .card::after{inset:1.6px;background:var(--note-f);clip-path:inherit}
 :root{
   --note-f:#fff2cc;--note-s:#d6b656;--note-ink:#4b3d12;
-  --note-head:#3a2f0c;--note-eye:#8a7324;--note-eye-bd:#a98f2e;
+  --note-head:#3a2f0c;
 }
 body.dark{
   --note-f:#35300f;--note-s:#c4ac4a;--note-ink:#e6d9a8;
-  --note-head:#f7eec9;--note-eye:#bda85c;--note-eye-bd:#9d8a3f;
-}
-.intro .eyebrow{
-  font-family:ui-monospace,Menlo,monospace;
-  font-size:10px;letter-spacing:1.4px;text-transform:uppercase;color:var(--note-eye);
-  display:flex;align-items:center;justify-content:center;gap:7px;margin-bottom:14px;
-}
-.intro .eyebrow i{
-  width:7px;height:7px;border:1.5px dashed var(--note-eye-bd);display:block;
+  --note-head:#f7eec9;
 }
 .intro h1{
   margin:0 0 11px;font-size:32px;line-height:1.12;font-weight:800;
@@ -705,8 +904,10 @@ body.dark{
 
 /* ---------- outro ---------- */
 .outro{
-  position:relative;z-index:1;min-height:62vh;display:grid;place-items:center;
-  text-align:center;padding:90px 24px 120px;
+  position:relative;z-index:1;min-height:100vh;display:grid;place-items:center;
+  text-align:center;
+  /* 52 topbar / 30 status, so the block lands on the band's midline */
+  padding:52px 24px 30px;padding-left:calc(24px + var(--pal-w));
 }
 .outro .eyebrow{
   font-family:ui-monospace,Menlo,monospace;
@@ -747,11 +948,14 @@ body.dark{
    renders 12px text at 4px), so every shape leaves absolute
    positioning and stacks into a single full-width column.
    ============================================================ */
-body.narrow{overflow-x:hidden}
+body.narrow{overflow-x:hidden;--pal-w:0px}
 body.narrow .tools,
 body.narrow .nav,
 body.narrow .outline,
 body.narrow .cursor,
+body.narrow .palette,
+body.narrow .pal-tab,
+body.narrow .sticker,
 body.narrow svg.wires{display:none !important}
 
 body.narrow .scene{height:auto !important}
@@ -878,6 +1082,22 @@ body.narrow .jobs{display:none}
   <button id="skipBtn">Skip to contact</button>
 </div>
 
+<aside class="palette" id="palette" aria-label="Shape palette">
+  <header>
+    <b>Shapes</b>
+    <span class="sp"></span>
+    <button class="pal-x" id="palClose" title="Collapse panel" aria-label="Collapse panel">
+      <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+           stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M14 7l-5 5 5 5"/>
+      </svg>
+    </button>
+  </header>
+  <div class="pal-body" id="palBody"></div>
+  <footer>Drag a shape onto the canvas. Click it, then <kbd>⌫</kbd> to remove.</footer>
+</aside>
+<button class="pal-tab" id="palOpen" title="Shape palette">Shapes</button>
+
 <div class="tools" id="tools"></div>
 <nav class="nav" id="nav"></nav>
 
@@ -904,11 +1124,8 @@ body.narrow .jobs{display:none}
   <div class="wrap">
     <svg class="ants"><rect x="0" y="0" width="100%" height="100%"/></svg>
     <div class="card" id="introCard">
-      <div class="eyebrow"><i></i><span id="introCount">empty canvas</span></div>
       <h1>This page draws itself.</h1>
-      <p><b>Scroll down</b> and four cursors build the whole portfolio as you go —
-         <span id="introScenes">8</span> pages, drawn live, nothing pre-rendered.<br>
-         Scroll back up any time: finished work stays on the canvas.</p>
+      <p><b>Scroll down</b> and four cursors build the whole portfolio as you go.</p>
       <div class="cta">
         <svg width="15" height="17" viewBox="0 0 20 22" fill="none"
              stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
@@ -932,10 +1149,9 @@ body.narrow .jobs{display:none}
 
 <section class="outro">
   <div>
-    <div class="eyebrow">end of document · 9 pages</div>
+    <div class="eyebrow">end of document · <span id="outroPages">10</span> pages</div>
     <div class="big">That&rsquo;s the whole diagram.</div>
-    <p>Drawn live as you scrolled — one HTML file, no framework, no build step.
-       Scroll position drives the runners, and the ink never dries backwards.</p>
+    <p>Drawn live as you scrolled.</p>
     <div class="acts">
       <a href="#contact" class="btn primary">Get in touch</a>
       <a href="#" id="replay" class="btn">
@@ -960,6 +1176,8 @@ body.narrow .jobs{display:none}
 
 <!-- official brand marks, CC0 from simpleicons.org -->
 <script src="icons.js"></script>
+<!-- standard project artwork, generated from a cncf/artwork clone -->
+<script src="artwork.js"></script>
 
 <script>
 /* ------------------------------------------------------------
@@ -990,7 +1208,19 @@ const ST_KEYS = new Set(['blue','green','orange','yellow','red','purple','gray',
    purple, management pink).
    ============================================================ */
 const G = {
-  /* generic marks only — no brand has an official icon for these */
+  /* generic marks for things no vendor has a logo for. Everything
+     brand-shaped comes from real artwork now — see artwork.js. */
+
+  /* the two feedback loops of CI and CD. Drawn on a 36-unit grid, so
+     it is scaled into the 24-unit box every glyph here renders in; the
+     paths carry no fill of their own, so they take the tile's ink. */
+  cicd:`<g transform="scale(.6667)">
+       <path d="M23.53,19.81a7.45,7.45,0,0,1-1.65-.18,10.48,10.48,0,0,1,.72,2.13c.3,0,.61,0,.93,0a9.52,9.52,0,0,0,3-.49l-.93-1.81A7.67,7.67,0,0,1,23.53,19.81Z"/>
+       <path d="M18.36,17.87,18,17.49a7.4,7.4,0,0,1-2.2-5.92,7.31,7.31,0,0,1,1.54-4L17.26,9A1,1,0,0,0,18.17,10h.09a1,1,0,0,0,1-.91L19.6,5a1,1,0,0,0-.29-.79A1,1,0,0,0,18.52,4l-4.09.35a1,1,0,0,0,.17,2l1.29-.11a9.45,9.45,0,0,0-2.05,5.32,9.28,9.28,0,0,0,2.67,7.26l.31.37a7.33,7.33,0,0,1,2.06,4.91,7.39,7.39,0,0,1-.26,2.47l1.8.91a8.76,8.76,0,0,0,.45-3.51A9.28,9.28,0,0,0,18.36,17.87Z"/>
+       <path d="M32.4,17.91,31.19,18A9.65,9.65,0,0,0,23.53,2.45a9.33,9.33,0,0,0-3,.49l.91,1.8a7.67,7.67,0,0,1,9.76,7.39,7.58,7.58,0,0,1-1.65,4.72l.1-1.54a1,1,0,1,0-2-.13l-.28,4.08a1,1,0,0,0,.31.78.94.94,0,0,0,.69.28h.1l4.08-.42a1,1,0,0,0,.9-1.1A1,1,0,0,0,32.4,17.91Z"/>
+       <path d="M4.07,20.44h.08l4.09-.35a1,1,0,1,0-.17-2l-1.39.12a7.63,7.63,0,0,1,4.52-1.49,7.9,7.9,0,0,1,1.63.18,10.23,10.23,0,0,1-.71-2.13c-.3,0-.61,0-.92,0a9.66,9.66,0,0,0-5.9,2l.12-1.31a1,1,0,0,0-.92-1.08,1,1,0,0,0-1.08.91l-.35,4.08a1,1,0,0,0,1,1.08Z"/>
+       <path d="M18.42,28.23l-4.09.27a1,1,0,0,0,.13,2L16,30.39a7.71,7.71,0,0,1-12.54-6,7.6,7.6,0,0,1,.29-2L2,21.46a9.59,9.59,0,0,0-.47,2.95A9.7,9.7,0,0,0,17.19,32l-.12,1.18a1,1,0,0,0,.89,1.1h.11a1,1,0,0,0,1-.9l.42-4.06a1,1,0,0,0-1.06-1.1Z"/>
+       </g>`,
   net:`<circle cx="12" cy="4.6" r="2.5"/><circle cx="4.8" cy="18.4" r="2.5"/>
        <circle cx="19.2" cy="18.4" r="2.5"/>
        <path d="M12 7.1v5.4M10.6 13.4 6.4 16.6M13.4 13.4l4.2 3.2M7.3 18.4h9.4"
@@ -1005,22 +1235,10 @@ const G = {
        </g>`,
   book:`<path d="M4 5.2c2.6-1.4 5.4-1.4 8 0v14c-2.6-1.4-5.4-1.4-8 0z"/>
        <path d="M20 5.2c-2.6-1.4-5.4-1.4-8 0v14c2.6-1.4 5.4-1.4 8 0z" opacity=".72"/>`,
-  db:`<ellipse cx="12" cy="6.4" rx="7" ry="2.8" fill="none" stroke="currentColor" stroke-width="1.7"/>
-       <path d="M5 6.4v11.2c0 1.5 3.1 2.8 7 2.8s7-1.3 7-2.8V6.4" fill="none"
-        stroke="currentColor" stroke-width="1.7"/>
-       <path d="M5 12c0 1.5 3.1 2.8 7 2.8s7-1.3 7-2.8" fill="none" stroke="currentColor"
-        stroke-width="1.5"/>`,
-  lock:`<rect x="4.8" y="10.4" width="14.4" height="9.8" rx="2.1"/>
-       <path d="M8.1 10.4V7.9a3.9 3.9 0 0 1 7.8 0v2.5" fill="none" stroke="currentColor"
-        stroke-width="1.9"/>`,
   mail:`<rect x="2.8" y="5.4" width="18.4" height="13.2" rx="2.1" fill="none"
         stroke="currentColor" stroke-width="1.8"/>
        <path d="M3.6 7l8.4 6 8.4-6" fill="none" stroke="currentColor" stroke-width="1.8"
         stroke-linecap="round" stroke-linejoin="round"/>`,
-  globe:`<circle cx="12" cy="12" r="8.6" fill="none" stroke="currentColor" stroke-width="1.7"/>
-       <path d="M3.4 12h17.2" fill="none" stroke="currentColor" stroke-width="1.5"/>
-       <path d="M12 3.4c2.7 2.5 2.7 15.1 0 17.2M12 3.4c-2.7 2.5-2.7 15.1 0 17.2"
-        fill="none" stroke="currentColor" stroke-width="1.5"/>`,
   chart:`<path d="M4.2 4.4v15.2h15.4" fill="none" stroke="currentColor" stroke-width="1.9"
         stroke-linecap="round"/>
        <path d="M7.2 15.6l3.6-4.8 3.3 2.5 4.1-6" fill="none" stroke="currentColor"
@@ -1056,7 +1274,6 @@ const ICONS = {
   "opentelemetry":{bg:'#000000', g:'opentelemetry'},
   "vmware":{bg:'#607078', g:'vmware'},
   "slack":{bg:'#4a154b', g:'slack'},
-  "azure":{bg:'#0078d4', g:'microsoftazure'},
   "ecs":{bg:'#ff9900', fg:'#232f3e', g:'amazonecs'},
   "ec2":{bg:'#ff9900', fg:'#232f3e', g:'amazonec2'},
   "s3":{bg:'#569a31', g:'amazons3'},
@@ -1069,7 +1286,6 @@ const ICONS = {
   "c / c++":{bg:'#00599c', g:'cplusplus'},
   "java":{bg:'#000000', g:'openjdk'},
   "linkedin":{bg:'#0a66c2', g:'linkedin'},
-  "control tower":{bg:'#e7157b', g:'awsorganizations'},
   "trivy":{bg:'#1904da', g:'trivy'},
   "dynamodb":{bg:'#4053d6', g:'amazondynamodb'},
   "api gateway":{bg:'#ff4f8b', g:'amazonapigateway'},
@@ -1080,14 +1296,14 @@ const ICONS = {
   'karpenter':{bg:'#326ce5', m:'KP'},
   'infracost':{bg:'#8b5cf6', m:'IC'},
   'terragrunt':{bg:'#844fba', m:'TG'},
-  'cosign':{bg:'#2f6b75', g:'lock'},
+  'cosign':{bg:'#2f6b75'},
   'alertmanager':{bg:'#e6522c', m:'AM'},
   /* ---- AWS services with no Simple Icons mark: real AWS category colours ---- */
   'athena':{bg:'#8c4fff', m:'ATH'},
   'cur':{bg:'#8c4fff', m:'CUR'},
   'vpc':{bg:'#8c4fff', m:'VPC'},
   'tgw':{bg:'#8c4fff', m:'TGW'},
-  'iam':{bg:'#dd344c', g:'lock'},
+  'iam':{bg:'#dd344c'},
   'secrets manager':{bg:'#dd344c', m:'SM'},
   'codedeploy':{bg:'#2f7d3a', m:'CD'},
   'ecr':{bg:'#ed7100', m:'ECR'},
@@ -1107,7 +1323,6 @@ const ICONS = {
   'sonarqube':{bg:'#4e9bcd', g:'sonarqube'},
   'gitlab':{bg:'#fc6d26', g:'gitlab'},
   'docusaurus':{bg:'#3ecc5f', g:'docusaurus'},
-  'splunk':{bg:'#000000', g:'splunk'},
   'postgresql':{bg:'#4169e1', g:'postgresql'},
   'cognito':{bg:'#dd344c', g:'amazoncognito'},
   'entra id':{bg:'#0078d4', g:'microsoft'},
@@ -1141,7 +1356,39 @@ const ICONS = {
   'servicenow':{bg:'#62d84e', m:'SN'},
   'crowdstrike':{bg:'#e01a22', m:'CS'},
   'hashicorp':{bg:'#000000', g:'hashicorp'},
+  /* ---- official marks, second batch ---- */
+  'podman':{bg:'#892ca0', g:'podman'},
+  'flux cd':{bg:'#5468ff', g:'flux'},
+  'mongodb':{bg:'#47a248', g:'mongodb'},
+  'redis':{bg:'#ff4438', g:'redis'},
+  'kafka':{bg:'#231f20', g:'apachekafka'},
+  'rabbitmq':{bg:'#ff6600', g:'rabbitmq'},
+  'envoy':{bg:'#ac6199', g:'envoyproxy'},
+  'etcd':{bg:'#419eda', g:'etcd'},
+  'traefik':{bg:'#24a1c1', g:'traefikproxy'},
+  'kong':{bg:'#003459', g:'kong'},
+  'istio':{bg:'#466bb0', g:'istio'},
+  'cloudflare':{bg:'#f38020', g:'cloudflare'},
+  'containerd':{bg:'#575757', g:'containerd'},
+  'cilium':{bg:'#f8c517', fg:'#1b1b1b', g:'cilium'},
+  'harbor':{bg:'#60b932', g:'harbor'},
+  'keycloak':{bg:'#4d4d4d', g:'keycloak'},
+  'sonatype':{bg:'#1b1c30', g:'sonatype'},
+  'opentofu':{bg:'#ffda18', fg:'#1b1b1b', g:'opentofu'},
+  'fluentd':{bg:'#0e83c8', g:'fluentd'},
+  'jaeger':{bg:'#66cfe3', fg:'#0f2f38', g:'jaeger'},
+  'datadog':{bg:'#632ca6', g:'datadog'},
+  'elasticsearch':{bg:'#005571', g:'elasticsearch'},
+  'logstash':{bg:'#005571', g:'logstash'},
+  'elasticache':{bg:'#c925d1', g:'amazonelasticache'},
+  /* ---- the AI tools I actually drive ---- */
+  'claude code':{bg:'#d97757', g:'claude'},
+  'codex':{bg:'#412991', g:'openai'},
+  'copilot':{bg:'#000000', g:'githubcopilot'},
+  /* ---- drawn: no open mark published. Where a brand colour isn't
+     public I use the family colour, the way the AWS tiles above do ---- */
   /* ---- generic, no vendor ---- */
+  'ci/cd':{bg:'#263238', g:'cicd'},
   'email':{bg:'#0b7fc4', g:'mail'},
   'calendar':{bg:'#2f6b75', m:'CAL'},
   'computer networks':{bg:'#4a6572', g:'net'},
@@ -1159,15 +1406,15 @@ const ALIAS = {
   'gh actions':'github actions','actions':'github actions','argocd':'argo cd',
   'argo rollouts':'argo cd','argo sync':'argo cd','k8s':'kubernetes','eks / kubernetes':'eks',
   'kubernetes / eks':'eks','shell':'bash','sh':'bash','conftest':'opa','opa / conftest':'opa',
-  'grype':'trivy','otel':'opentelemetry','tracing':'opentelemetry','postgres':'rds',
-  'postgresql':'rds','athena + cur':'athena','cur + athena':'athena','transit gateway':'tgw',
+  'grype':'trivy','otel':'opentelemetry','tracing':'opentelemetry','postgres':'postgresql',
+  'athena + cur':'athena','cur + athena':'athena','transit gateway':'tgw',
   'dns':'route 53','iam least-privilege':'iam','oidc federation':'iam','oidc':'iam',
   'graviton':'ec2','savings plans':'cur','aws skill builder':'aws','awscli':'aws',
   'solutions architect':'saa','saa-c03':'saa','terraform associate':'terraform',
   'hashicorp terraform associate':'terraform','toeic 920':'toeic',
   'certified kubernetes administrator':'cka','cka — certified kubernetes administrator':'cka',
   'solutions architect — associate':'saa','solutions architect — professional':'sap',
-  'sap-c02':'sap','aws saa':'saa','aws sap':'sap','school of ict':'soict',
+  'sap-c02':'sap','sap-c03':'sap','aws saa':'saa','aws sap':'sap','school of ict':'soict',
   'ecs fargate':'ecs','rds postgresql':'postgresql','amazon ecs':'ecs',
   'aws':'aws','amazon cognito':'cognito','microsoft entra id':'entra id',
   'on-prem ad / entra id':'entra id','identity center':'iam identity center',
@@ -1180,20 +1427,71 @@ const ALIAS = {
   'nexus repository':'nexus','jenkins shared libraries':'jenkins',
   'ecs fargate':'ecs','opentelemetry tracing':'opentelemetry','terraform (intro)':'terraform',
   'iam least-privilege':'iam','grafana dashboards':'grafana','loki / log pipelines':'loki',
-  'incident command':'prometheus','slo design':'grafana','prometheus / alertmanager':'prometheus'
+  'incident command':'prometheus','slo design':'grafana','prometheus / alertmanager':'prometheus',
+  /* second batch */
+  'claude':'claude code','claude cli':'claude code','claude-code':'claude code',
+  'github copilot':'copilot','aws bedrock':'bedrock','amazon bedrock':'bedrock',
+  'open router':'openrouter',
+  'apache kafka':'kafka','flux':'flux cd','fluxcd':'flux cd','open tofu':'opentofu',
+  'envoy proxy':'envoy','traefik proxy':'traefik','ha proxy':'haproxy','metal lb':'metallb',
+  'docker-compose':'docker compose','compose':'docker compose','swarm':'docker swarm',
+  'cri o':'cri-o','crio':'cri-o','cert manager':'cert-manager','certmanager':'cert-manager',
+  'container d':'containerd','sonartype':'sonatype','nexus repository manager':'sonatype',
+  'microsoft sql server':'sql server','ms sql server':'sql server','mssql':'sql server',
+  'sqlserver':'sql server','my sql':'mysql','postgree':'postgresql','postgres sql':'postgresql',
+  'aws redis':'elasticache','amazon elasticache':'elasticache','redis (elasticache)':'elasticache',
+  'aws kinesis':'kinesis','amazon kinesis':'kinesis','kinesis data streams':'kinesis',
+  'aws rabbitmq':'amazon mq','aws rabbit mq':'amazon mq','amazonmq':'amazon mq',
+  'amazon ebs':'ebs','aws ebs':'ebs','elastic block store':'ebs',
+  'grafana mimir':'mimir','grafana tempo':'tempo','grafana loki':'loki',
+  'elastic search':'elasticsearch','log stash':'logstash','open search':'opensearch',
+  'jaeger tracing':'jaeger','k8s / eks':'eks','amz ecs':'ecs','amz eks':'eks',
+  'cloud flare':'cloudflare','habor':'harbor','keycloack':'keycloak','checkkov':'checkov',
+  'traefix proxy':'traefik','rabitmq':'rabbitmq','rabbit mq':'rabbitmq',
+  'hasicorp vault':'vault','hashicorp vault':'vault','aws cloudformation':'cloudformation',
+  'aws code pipeline':'codepipeline','aws code build':'codebuild','github action':'github actions',
+  'open telemetry':'opentelemetry','envoy proxy / istio':'istio',
+  /* no mark of their own: Alertmanager ships with Prometheus, and
+     Nexus Repository is Sonatype's */
+  'alertmanager':'prometheus','nexus':'sonatype','nexus repository':'sonatype',
+  'cicd':'ci/cd','ci-cd':'ci/cd','ci / cd':'ci/cd','devops':'ci/cd',
+  'aurora postgresql':'aurora','aurora serverless':'aurora',
+  'bedrock agentcore':'agentcore','opa/conftest':'opa',
+  /* domains, not products — each borrows the mark of the thing it is
+     mostly done with, so a shelf of disciplines still reads visually */
+  'landing zone':'control tower','account vending':'service catalog',
+  'devsecops':'security hub','developer platform':'backstage',
+  'containers & orchestration':'kubernetes','iac':'terraform',
+  'cloud networking':'transit gateway','identity & sso':'iam identity center',
+  'guardrails':'scp','observability':'prometheus','finops':'cost explorer',
+  'golden images':'image builder','multi-account':'organizations'
 };
 
-function iconFor(raw, cls){
+/* lib: true for the shape palette and the shapes you drag off it —
+   there a "?" is a useful to-do. In page content it would just look
+   broken, so there the drawn fallback below still stands in. */
+function iconFor(raw, cls, lib){
   if(!raw) return '';
   const norm = v => String(v).toLowerCase().trim().replace(/&amp;/g,'&').replace(/\s+/g,' ');
   let key = norm(raw);
   if(ALIAS[key]) key = ALIAS[key];
-  let d = ICONS[key];
-  if(!d){                                 /* fall back to the leading token */
-    let k2 = norm(primaryToken(raw));
-    if(ALIAS[k2]) k2 = ALIAS[k2];
-    d = ICONS[k2];
+  let k2 = norm(primaryToken(raw));
+  if(ALIAS[k2]) k2 = ALIAS[k2];
+
+  /* Standard artwork wins over anything this file draws for itself.
+     ART also records what is still missing, so a product with no
+     official mark shows a "?" instead of an approximation — delete
+     its ART entry to fall back to the registry below. */
+  if(typeof ART !== 'undefined'){
+    const a = ART[key] || ART[k2];
+    if(a && a.q){ if(lib) return `<span class="ic q${cls?' '+cls:''}">?</span>`; }
+    else if(a) return `<span class="ic art${a.b?' full':''}${a.ar?' ar':''}`+
+                      `${cls?' '+cls:''}" style="--ic-edge:${a.c};`+
+                      `${a.ar?`--ar:${a.ar};`:''}">`+
+                      `<img src="${a.f}" alt="" loading="lazy"></span>`;
   }
+
+  let d = ICONS[key] || ICONS[k2];
   if(!d) return '';
   const style = `--ic-bg:${d.bg};${d.fg?`--ic-fg:${d.fg};`:''}`;
   let body, kind = '';
@@ -1219,6 +1517,67 @@ function primaryToken(label){
   return String(label).split(/[—/+(,·]/)[0].trim();
 }
 
+/* ============================================================
+   PALETTE — the left panel's contents: everything in my toolbox,
+   filed the way the shape libraries are. Every label here has to
+   resolve through iconFor(), so keep them to keys in ICONS/ALIAS.
+   ============================================================ */
+const PALETTE = [
+  {name:'AI', items:[
+    'Claude Code','Codex','Antigravity','Copilot','OpenRouter']},
+
+  /* One shelf for the whole provider, ordered the way the console
+     groups it — compute, storage, networking, data, integration,
+     security, governance, delivery. A service belongs here because
+     it is AWS, not because of what it does, so nothing lands in two
+     places and the other shelves stay vendor-neutral. */
+  {name:'AWS', items:[
+    /* compute & containers */
+    'AWS','EC2','ECS','EKS','Fargate','Lambda','Image Builder',
+    /* storage */
+    'S3','EBS',
+    /* networking & edge */
+    'VPC','Transit Gateway','IPAM','Network Firewall','ELB','Route 53',
+    /* data */
+    'RDS','DynamoDB','ElastiCache',
+    /* integration */
+    'API Gateway','EventBridge','Step Functions','SQS','Amazon MQ','Kinesis',
+    /* security & identity */
+    'IAM','IAM Identity Center','Cognito','Managed Microsoft AD','KMS','ACM',
+    'Secrets Manager','Security Hub','GuardDuty','Inspector','Macie','WAF',
+    /* governance & landing zone */
+    'Control Tower','AFT','Organizations','SCP','Service Catalog','Config',
+    'CloudFormation','CloudTrail','Systems Manager','Cost Explorer',
+    /* delivery */
+    'CodePipeline','CodeBuild','ECR',
+    /* ai */
+    'Bedrock']},
+
+  {name:'Infra as code', items:[
+    'Terraform','OpenTofu','Terragrunt','Ansible']},
+  {name:'CI/CD & GitOps', items:[
+    'GitHub Actions','GitLab','Bitbucket','Jenkins','Argo CD','Flux CD','Git',
+    'Harbor','Nexus']},
+  {name:'Containers', items:[
+    'Docker','Docker Compose','Docker Swarm','Podman','containerd','CRI-O',
+    'Kubernetes','Helm','Karpenter']},
+  {name:'Networking & mesh', items:[
+    'Istio','Envoy','Nginx','Traefik','Kong','HAProxy','MetalLB','gRPC',
+    'Cilium','Calico','Flannel','CNI','Cloudflare']},
+  {name:'Data & messaging', items:[
+    'PostgreSQL','MySQL','SQL Server','MongoDB','Redis','etcd','Kafka',
+    'RabbitMQ']},
+  {name:'Observability', items:[
+    'Prometheus','Grafana','Loki','Mimir','Tempo','Jaeger','OpenTelemetry',
+    'Datadog','CloudWatch','Elasticsearch','Logstash','OpenSearch','Fluentd',
+    'Fluent Bit','Alertmanager']},
+  {name:'Security', items:[
+    'Vault','Keycloak','cert-manager','Checkov','Trivy','SonarQube','BlackDuck',
+    'Veracode','Cosign','Entra ID']},
+  {name:'Platform & code', items:[
+    'Backstage','TypeScript','React','Python','Bash','Linux','Docusaurus']}
+];
+
 /* the concurrent cursors — named like CI matrix jobs */
 const RUNNERS = [
   {name:'runner-1', c:'#0b7fc4'},
@@ -1231,9 +1590,12 @@ const RUNNERS = [
    EXPERIENCE — FPT Software, then one page per project.
    All of this is real; only the contact handles are placeholders.
    ============================================================ */
+/* `when` and `pipe` are kept but no longer rendered: the cards show no
+   dates, and the technologies shelf below each project already lists
+   the stack the pipeline row used to repeat. */
 const PROJECTS = [
   {
-    id:'proj-a', letter:'A', dash:'d-short', name:'Project A · IDP', st:'blue', ic:'backstage',
+    id:'proj-a', letter:'A', dash:'d-short', name:'Project A · IDP', st:'blue',
     customer:'Japan customer · automotive enterprise',
     title:'Internal Developer Platform',
     role:'Platform Engineer', when:'Jul 2025 — present',
@@ -1258,8 +1620,8 @@ const PROJECTS = [
            'DynamoDB','Cognito','Bitbucket']
   },
   {
-    id:'proj-b', letter:'B', dash:'d-long', name:'Project B · Landing Zone', st:'orange', ic:'control tower',
-    customer:'Germany customer · global enterprise',
+    id:'proj-b', letter:'B', dash:'d-long', name:'Project B · Landing Zone', st:'orange',
+    customer:'Germany customer · chemical manufacturer',
     title:'Enterprise AWS Landing Zone',
     role:'Cloud Engineer', when:'Aug 2024 — Jul 2025',
     desc:'An enterprise Landing Zone over the global and China partitions: governance, '+
@@ -1274,7 +1636,7 @@ const PROJECTS = [
       'Account vending with Control Tower Account Factory (AFT)',
       'Three-phase customisation: baseline, per-account TF, hooks',
       'Guardrails: SCPs, Config, GuardDuty, Inspector, Macie',
-      'Security Hub and IAM Access Analyzer as delegated admin',
+      'Handled incident tickets via ServiceNow',
       'GitHub Actions CI/CD: multi-region matrices, OIDC roles',
       'Hub-and-spoke: Transit Gateway, Network Firewall inspection',
       'Golden-AMI factory on Image Builder, CIS-hardened, SCP-enforced'
@@ -1283,7 +1645,7 @@ const PROJECTS = [
            'Image Builder','SCP','Security Hub','GuardDuty']
   },
   {
-    id:'proj-c', letter:'C', dash:'d-dashdot', name:'Project C · DevSecOps', st:'green', ic:'jenkins',
+    id:'proj-c', letter:'C', dash:'d-dashdot', name:'Project C · DevSecOps', st:'green',
     customer:'Singapore customer',
     title:'CI/CD Governance & DevSecOps',
     role:'DevOps Engineer', when:'May 2023 — Jan 2024',
@@ -1306,6 +1668,31 @@ const PROJECTS = [
     ],
     stack:['Jenkins','GitLab','Docker','Kubernetes','Terraform','Ansible',
            'Nexus','SonarQube','Coverity']
+  },
+  {
+    id:'proj-d', letter:'D', dash:'d-dot', name:'Project D · AI Platform', st:'purple',
+    customer:'German energy customer',
+    title:'AI Platform for M&A on AWS',
+    role:'DevOps / Cloud Engineer', when:'',
+    desc:'Built the AWS layer of an AI platform for an M&A team: Claude on Amazon '+
+         'Bedrock, an MCP tool gateway with Entra ID login, deal documents and a '+
+         'precedent database, all as code inside the customer\u2019s landing zone.',
+    stats:[['6 stacks','Terraform builds the whole account, layer by layer'],
+           ['0','resources created by hand in the console']],
+    pipeNote:'Every change is planned on the pull request and deployed by GitHub '+
+             'Actions through short-lived OIDC roles; no long-lived AWS keys.',
+    resp:[
+      'Terraform platform: 6 layered stacks, 14 reusable modules, contracts between layers in SSM',
+      'GitHub Actions CI/CD: plan on every PR, deploy on merge, nightly drift check, OIDC roles per account',
+      'Policy and quality gates: tflint, Trivy, OPA/Conftest policies and 60 Terraform tests in CI',
+      'Security baseline: KMS keys per data class, Secrets Manager, strict security groups, EU-only model access',
+      'Amazon Bedrock: Knowledge Base on Aurora pgvector, guardrails, invocation logging to an audit bucket',
+      'AgentCore Gateway as the single MCP entry point, Entra ID tokens validated, caller logged per call',
+      'MCP servers on ECS Fargate behind an internal ALB with a private certificate and private DNS',
+      'Audit and observability: CloudTrail data events, gateway logs to S3, alarms, usage dashboard'
+    ],
+    stack:['AWS','Terraform','GitHub Actions','Bedrock','AgentCore','ECS Fargate',
+           'Aurora PostgreSQL','Lambda','KMS','CloudWatch','OPA','Entra ID']
   }
 ];
 
@@ -1317,10 +1704,10 @@ const FPT_SCENE = {
      shape:'rounded', cls:'grad shadow', sel:1, dash:'d-dot', w8:1},
     {k:'type', id:'fpt', track:0, w8:1.4, lines:[
       {cls:'h2', t:'FPT Software'},
-      {cls:'dim', t:'DevOps / Platform Engineer · Feb 2023 — present\nHanoi, Vietnam'}]},
+      {cls:'dim', t:'DevOps / Platform Engineer · Jan 2025 — present\nHanoi, Vietnam'}]},
     {k:'reveal', id:'fpt', track:0, w8:1.1, items:[
       {cls:'icrow', html:['FPT']},
-      {cls:'p', t:'Outsourcing engineer on international accounts — three projects for customers in Japan, Germany and Singapore.'}
+      {cls:'p', t:'Outsourcing engineer on international accounts. These are the four projects I am proudest of here.'}
     ]},
 
     {k:'rect', id:'gal', track:0, x:70, y:402, w:430, h:338, st:'gray',
@@ -1333,10 +1720,10 @@ const FPT_SCENE = {
       ]}
     ]},
 
-    {k:'rect', id:'pa', track:1, x:570, y:96, w:540, h:188, st:'blue',
+    {k:'rect', id:'pa', track:1, x:570, y:96, w:540, h:144, st:'blue',
      shape:'cut', cls:'shadow', w8:.8},
     {k:'type', id:'pa', track:1, w8:1, lines:[
-      {cls:'h3', t:'project a · jul 2025 — present'},
+      {cls:'h3', t:'project a'},
       {cls:'h2', t:'Internal Developer Platform'}]},
     {k:'reveal', id:'pa', track:1, w8:.9, items:[
       {cls:'dim', t:'Japan customer · Platform Engineer'},
@@ -1344,10 +1731,10 @@ const FPT_SCENE = {
     ]},
     {k:'wire', from:['fpt','r'], to:['pa','l'], track:1, label:'A', head:'classic', w8:.5},
 
-    {k:'rect', id:'pb', track:2, x:570, y:312, w:540, h:188, st:'orange',
+    {k:'rect', id:'pb', track:2, x:570, y:262, w:540, h:144, st:'orange',
      shape:'cut', cls:'shadow', w8:.8},
     {k:'type', id:'pb', track:2, w8:1, lines:[
-      {cls:'h3', t:'project b · aug 2024 — jul 2025'},
+      {cls:'h3', t:'project b'},
       {cls:'h2', t:'Enterprise AWS Landing Zone'}]},
     {k:'reveal', id:'pb', track:2, w8:.9, items:[
       {cls:'dim', t:'Germany customer · Cloud Engineer'},
@@ -1355,16 +1742,27 @@ const FPT_SCENE = {
     ]},
     {k:'wire', from:['fpt','r'], to:['pb','l'], track:2, label:'B', head:'classic', w8:.5},
 
-    {k:'rect', id:'pc', track:3, x:570, y:528, w:540, h:188, st:'green',
+    {k:'rect', id:'pc', track:3, x:570, y:428, w:540, h:144, st:'green',
      shape:'cut', cls:'shadow', w8:.8},
     {k:'type', id:'pc', track:3, w8:1, lines:[
-      {cls:'h3', t:'project c · may 2023 — jan 2024'},
+      {cls:'h3', t:'project c'},
       {cls:'h2', t:'CI/CD Governance & DevSecOps'}]},
     {k:'reveal', id:'pc', track:3, w8:.9, items:[
       {cls:'dim', t:'Singapore customer · DevOps Engineer'},
       {cls:'li', t:'Jenkins shared libraries, seed jobs, security gates'}
     ]},
-    {k:'wire', from:['fpt','r'], to:['pc','l'], track:3, label:'C', head:'classic', w8:.5}
+    {k:'wire', from:['fpt','r'], to:['pc','l'], track:3, label:'C', head:'classic', w8:.5},
+
+    {k:'rect', id:'pd', track:0, x:570, y:594, w:540, h:144, st:'purple',
+     shape:'cut', cls:'shadow', w8:.8},
+    {k:'type', id:'pd', track:0, w8:1, lines:[
+      {cls:'h3', t:'project d'},
+      {cls:'h2', t:'AI Platform for M&A on AWS'}]},
+    {k:'reveal', id:'pd', track:0, w8:.9, items:[
+      {cls:'dim', t:'German energy customer · DevOps / Cloud Engineer'},
+      {cls:'li', t:'Claude on Bedrock, an MCP gateway, all as Terraform'}
+    ]},
+    {k:'wire', from:['fpt','r'], to:['pd','l'], track:0, label:'D', head:'classic', w8:.5}
   ]
 };
 
@@ -1389,7 +1787,6 @@ function projScene(j){
   const hdrH = PAD + 19 + 31 + 19
              + lines(j.desc, inner, 14) * 23
              + 50                                        /* stat row */
-             + chipRows(j.pipe, inner, n=>18 + 48 + n*6.1 + 20) * 38
              + lines(j.pipeNote, inner, 12.5) * 20
              + 6 * 6;
 
@@ -1408,27 +1805,25 @@ function projScene(j){
     id:j.id, name:j.name, len:2.8, vw:1180, vh:yStk + stkH + 26,
     steps:[
       {k:'rect', id:'hdr', track:0, x:70, y:52, w:W, h:hdrH, st:j.st,
-       shape:'rounded', cls:'grad shadow', sel:1, dash:j.dash, ic:j.ic, w8:.9},
+       shape:'rounded', cls:'grad shadow', sel:1, dash:j.dash, w8:.9},
       {k:'type', id:'hdr', track:0, w8:1.3, lines:[
-        {cls:'h3', t:'project '+j.letter.toLowerCase()+' · '+j.when},
+        {cls:'h3', t:'project '+j.letter.toLowerCase()},
         {cls:'h2', t:j.title}]},
       {k:'reveal', id:'hdr', track:0, w8:1.8, items:[
         {cls:'dim',   t:j.customer+' · '+j.role},
         {cls:'p',     t:j.desc},
         {cls:'stats', html:j.stats},
-        {cls:'flowline', html:j.pipe},
         {cls:'dim',   t:j.pipeNote}
       ]},
 
       {k:'rect', id:'resp', track:1, x:70, y:yResp, w:W, h:respH, st:'purple',
-       shape:'container', cap:'what_i_did', meta:j.role, ic:'git', w8:.9},
+       shape:'container', cap:'what I did', meta:j.role, w8:.9},
       {k:'reveal', id:'resp', track:1, cols:2, w8:2.2,
        items:j.resp.map(t=>({cls:'li', t}))},
       {k:'wire', from:['hdr','b'], to:['resp','t'], track:1, head:'block', w8:.3},
 
       {k:'rect', id:'stk', track:2, x:70, y:yStk, w:W, h:stkH, st:'green',
-       shape:'container', cls:'group thick', cap:'technologies', meta:'used daily',
-       ic:'terraform', w8:.8},
+       shape:'container', cls:'group thick', cap:'technologies', meta:'used daily', w8:.8},
       {k:'reveal', id:'stk', track:2, w8:1.6, items:[{cls:'chips', html:j.stack}]},
       {k:'wire', from:['resp','b'], to:['stk','t'], track:2, head:'crow', w8:.3}
     ]
@@ -1458,13 +1853,19 @@ const SCENES = [
     {k:'rect', id:'hero', mo:2, track:1, x:460, y:140, w:620, h:400, st:'blue',
      shape:'rounded', cls:'grad shadow bigtext', sel:1, dash:'d-long', w8:1.1},
     {k:'type', id:'hero', track:1, w8:2.2, lines:[
-      {cls:'h1',  t:'Lỗ Hoàng Tiến Đạt'},
+      /* one line, two colours — see `segs` in the type step */
+      {cls:'h1', segs:[{t:'Lỗ Hoàng Tiến Đạt', cls:'hl'},{t:' - '},{t:'David'}]},
       {cls:'h2',  t:'DevOps & Platform Engineer'},
-      {cls:'dim', t:'David · Hanoi, Vietnam · UTC+7\nComputer Engineering, SOICT–HUST K66'}
+      {cls:'dim', t:'Hanoi, Vietnam · UTC+7\nComputer Engineering, SOICT–HUST K66'}
     ]},
     {k:'reveal', id:'hero', track:1, w8:1.3, items:[
       {cls:'p', t:'I draw the architecture, then I build it, then I keep it boring.'},
-      {cls:'icrow', html:['AWS','Terraform','Backstage','Kubernetes','GitHub Actions','Linux']}
+      /* one mark per discipline, not per favourite tool: cloud, IaC,
+         containers, platform, CI/CD, on-prem, AI */
+      {cls:'icrow', html:[['AWS','cloud'],['Terraform','IaC'],
+                          ['Kubernetes','container'],['Backstage','platform'],
+                          ['CI/CD','ci/cd'],['Linux','system'],
+                          ['Claude Code','ai']]}
     ]},
     {k:'wire', from:['photo','r'], to:['hero','l'], track:0, head:'block', w8:.5},
 
@@ -1476,32 +1877,33 @@ const SCENES = [
 
 /* ───────────────────────────── 2. ABOUT ─────────────────────── */
 {
-  id:'about', name:'About me', len:2.4, vw:1180, vh:659,
+  id:'about', name:'About me', len:2.4, vw:1180, vh:655,
   steps:[
-    {k:'rect', id:'who', track:0, x:80, y:110, w:530, h:300, st:'blue', shape:'container',
-     cap:'about_me', meta:'introduction', ic:'soict', sel:1, dash:'d-short', w8:1},
+    {k:'rect', id:'who', track:0, x:80, y:90, w:600, h:475, st:'blue', shape:'container',
+     cap:'about me', meta:'introduction', sel:1, dash:'d-short', w8:1},
     {k:'reveal', id:'who', track:0, w8:2.2, items:[
-      {cls:'p', t:'I’m a platform engineer from Hanoi. I build the layer between "we have AWS" and "a team can launch a production workload this afternoon without filing a ticket".'},
-      {cls:'li', t:'Terraform-first — golden paths over hand-built infrastructure'},
-      {cls:'li', t:'Pipelines over tickets — the golden path is the fast path'},
-      {cls:'li', t:'SLOs over dashboards — page on symptoms, graph the causes'},
-      {cls:'li', t:'Diagrams over meetings — hence this page'}
+      {cls:'p', t:'Hi, I’m Lỗ Hoàng Tiến Đạt — David — a DevOps / Cloud engineer from Vietnam.'},
+      {cls:'p', t:'With international experience working with teams across Germany, France, the US, Japan, Korea, China, Singapore, and India, I’ve developed the ability to communicate clearly, adapt to different working styles, and deliver consistently across time zones and cultures.'},
+      {cls:'p', t:'I build automated, secure, and reliable cloud infrastructure that enables teams to move fast without compromising stability or security in production.'},
+      {cls:'p', t:'My core strengths include AWS, Kubernetes, IaC, and CI/CD, with security integrated into every layer of the infrastructure rather than treated as an afterthought. I enjoy automating manual processes, identifying issues before they become incidents, and building platforms that teams can confidently operate and maintain.'},
+      {cls:'p', t:'I’m comfortable working across the full infrastructure lifecycle. From design and implementation to automation, security, operations, and continuous improvement. And collaborating directly with distributed international teams.'},
+      {cls:'p', t:'If you’re looking for someone who can design, build, automate, and secure cloud infrastructure while working effectively across global teams, let’s connect.'}
     ]},
 
-    {k:'rect', id:'now', track:1, x:680, y:110, w:420, h:170, st:'yellow', shape:'note', cls:'shadow', w8:.8},
-    {k:'type', id:'now', track:1, w8:.8, lines:[{cls:'h3', t:'currently'}]},
-    {k:'reveal', id:'now', track:1, w8:1.1, items:[
-      {cls:'p', t:'Building an internal developer platform on Backstage for a Japanese automotive enterprise: 14 golden-path templates, self-service AWS accounts, one portal.'},
-      {cls:'dim', t:'~30 teams onboarded · lead time ~1 month → ~1 hour'}
-    ]},
-    {k:'wire', from:['who','r'], to:['now','l'], track:1, label:'currently', head:'classic', w8:.5},
-
-    {k:'rect', id:'stack', track:2, x:680, y:306, w:420, h:291, st:'purple', shape:'container',
-     cap:'daily_drivers', meta:'stack', ic:'terraform', cls:'dotted', w8:.8},
+    {k:'rect', id:'stack', track:2, x:720, y:90, w:380, h:370, st:'purple', shape:'container',
+     cap:'what I work on', meta:'domains', cls:'dotted', w8:.8},
     {k:'reveal', id:'stack', track:2, w8:1.6, items:[
-      {cls:'chips', html:['AWS','Terraform','Backstage','TypeScript','Python','ECS','Lambda','GitHub Actions','Bitbucket','Control Tower','Kubernetes','Docker']}
+      /* the part of the job, not the tool that happens to do it — each
+         chip borrows a mark through ALIAS so the shelf still reads */
+      {cls:'chips', html:['Landing Zone','Multi-account','Account vending',
+        'Developer platform','DevSecOps','CI/CD','IaC','Guardrails',
+        'Containers &amp; orchestration','Cloud networking','Identity &amp; SSO',
+        'Golden images','Observability','FinOps']}
     ]},
-    {k:'wire', from:['who','b'], to:['stack','l'], track:2, head:'oval', w8:.5}
+    /* from the right edge, not the bottom: the shelf's left edge sits
+       above About me's bottom, so a bottom route would double back up
+       and cross the text. */
+    {k:'wire', from:['who','r'], to:['stack','l'], track:2, head:'oval', w8:.5}
   ]
 },
 
@@ -1524,7 +1926,7 @@ const SCENES = [
      ic:'excellent graduate', w8:.8},
     {k:'type', id:'hon', track:0, w8:.9, lines:[
       {cls:'h3', t:'graduation honours'},
-      {cls:'h2', t:'Excellent Graduate'}]},
+      {cls:'h2', t:'Excellent Graduate · CPA 3.75/4.0'}]},
     {k:'reveal', id:'hon', track:0, w8:1, items:[
       {cls:'dim', t:'Tốt nghiệp xuất sắc · medal awarded by HUST, 2025'},
       {cls:'li',  t:'3 × Academic Achievement Scholarship, grade Excellent'}
@@ -1543,7 +1945,7 @@ const SCENES = [
     {k:'type', id:'sap', track:2, w8:1.1, lines:[
       {cls:'h3', t:'aws certified'},
       {cls:'h2', t:'Solutions Architect'},
-      {cls:'dim', t:'Professional · SAP-C02'}]},
+      {cls:'dim', t:'Professional · SAP-C03'}]},
     {k:'wire', from:['edu','r'], to:['sap','l'], track:2, head:'open', w8:.45},
 
     {k:'rect', id:'toeic', track:3, x:750, y:368, w:360, h:160, st:'green',
@@ -1578,38 +1980,35 @@ FPT_SCENE,
 
 /* ───────────────────────────── 7. SKILLS ───────────────────── */
 {
-  id:'skills', name:'Toolbox', len:2.8, vw:1180, vh:720,
+  /* Scores were invented — nobody can honestly put a number on their own
+     Terraform. Each shelf just names the tools I would actually defend in
+     an interview, and the shelf it sits on is the claim. */
+  id:'skills', name:'Toolbox', len:2.8, vw:1180, vh:620,
   steps:[
-    {k:'rect', id:'g1', mo:1, track:0, x:70, y:84, w:500, h:276, st:'blue', shape:'container',
-     cap:'cloud &amp; infrastructure', meta:'primary', ic:'aws', sel:1, dash:'d-dot', w8:.8},
-    {k:'bars', id:'g1', track:0, st:'blue', w8:1.6, items:[
-      ['AWS — multi-account at 1,000+ scale',92],
-      ['Control Tower, Organizations, AFT',88],
-      ['Terraform',90],
-      ['Networking — Transit Gateway, VPC, IPAM',82],
-      ['Kubernetes / EKS',72]
+    {k:'rect', id:'g1', mo:1, track:0, x:70, y:84, w:500, h:200, st:'blue', shape:'container',
+     cap:'cloud &amp; landing zone', meta:'core', ic:'aws', sel:1, dash:'d-dot', w8:.8},
+    {k:'reveal', id:'g1', track:0, w8:1.6, items:[
+      {cls:'chips', html:['AWS','Control Tower','Organizations','AFT','Terraform',
+        'Transit Gateway','VPC','IPAM','EC2','ECS','EKS']}
     ]},
-    {k:'rect', id:'g3', mo:3, track:0, x:70, y:388, w:500, h:244, st:'orange', shape:'container',
-     cap:'observability &amp; ops', meta:'primary', ic:'prometheus', cls:'dotted', w8:.8},
-    {k:'bars', id:'g3', track:0, st:'orange', w8:1.4, items:[
-      ['CloudWatch — logs, metrics, alarms',84],
-      ['Security Hub, GuardDuty, Inspector',80],
-      ['Splunk forwarding',68],['OpenTelemetry',60]
+    {k:'rect', id:'g3', mo:3, track:0, x:70, y:312, w:500, h:158, st:'orange', shape:'container',
+     cap:'observability &amp; ops', meta:'core', ic:'prometheus', cls:'dotted', w8:.8},
+    {k:'reveal', id:'g3', track:0, w8:1.3, items:[
+      {cls:'chips', html:['CloudWatch','OpenTelemetry','CloudTrail','Config',
+        'Systems Manager']}
     ]},
 
-    {k:'rect', id:'g2', mo:2, track:1, x:610, y:84, w:500, h:276, st:'purple', shape:'container',
-     cap:'delivery &amp; automation', meta:'primary', ic:'github actions', w8:.8},
-    {k:'bars', id:'g2', track:1, st:'purple', w8:1.6, items:[
-      ['Backstage — plugins, templates, catalog',90],
-      ['GitHub Actions',86],['Jenkins — shared libraries, seed jobs',82],
-      ['TypeScript / React',80],['Python',84]
+    {k:'rect', id:'g2', mo:2, track:1, x:610, y:84, w:500, h:200, st:'purple', shape:'container',
+     cap:'platform &amp; delivery', meta:'core', ic:'github actions', w8:.8},
+    {k:'reveal', id:'g2', track:1, w8:1.6, items:[
+      {cls:'chips', html:['Backstage','GitHub Actions','Jenkins','GitLab','Bitbucket',
+        'Docker','Kubernetes','Nexus','TypeScript','Python','Ansible']}
     ]},
-    {k:'rect', id:'g4', mo:4, track:1, x:610, y:388, w:500, h:292, st:'green', shape:'container',
-     cap:'security, finops &amp; craft', meta:'supporting', ic:'cosign', cls:'group', w8:.8},
+    {k:'rect', id:'g4', mo:4, track:1, x:610, y:312, w:500, h:190, st:'green', shape:'container',
+     cap:'security &amp; governance', meta:'in every change', cls:'group', w8:.8},
     {k:'reveal', id:'g4', track:1, w8:1.6, items:[
-      {cls:'dim', t:'Not my title, but part of every change I ship:'},
-      {cls:'chips', html:['IAM least-privilege','OIDC federation','SCP','Checkov','SonarQube','Veracode','Secrets Manager','Image Builder','ADRs','runbooks']},
-      {cls:'mono', t:'certified: AWS SAP-C02 · SAA-C03 · TOEIC 920'}
+      {cls:'chips', html:['IAM','IAM Identity Center','SCP','Security Hub','GuardDuty',
+        'Inspector','Macie','Secrets Manager','Checkov','SonarQube']}
     ]},
 
     {k:'wire', from:['g1','r'], to:['g2','l'], track:2, head:'open', w8:.5},
@@ -1619,42 +2018,39 @@ FPT_SCENE,
 
 /* ───────────────────────────── 8. CONTACT ──────────────────── */
 {
-  id:'contact', name:'Contact', len:2.6, vw:1180, vh:600,
+  /* You -> which channel? -> three ways to reach me. The old "see you
+     soon" card closed the flow but said nothing, and with it gone the
+     three cards can take the width it was using. */
+  id:'contact', name:'Contact', len:2.6, vw:1180, vh:588,
   steps:[
-    {k:'rect', id:'you', mo:1, track:0, x:70, y:258, w:160, h:76, st:'green', shape:'ellipse', center:1, w8:.6},
+    {k:'rect', id:'you', mo:1, track:0, x:80, y:252, w:180, h:84, st:'green',
+     shape:'ellipse', center:1, w8:.6},
     {k:'type', id:'you', track:0, w8:.5, lines:[{cls:'h2', t:'You'}]},
-    {k:'rect', id:'dec', mo:2, track:0, x:290, y:244, w:180, h:104, st:'yellow', shape:'rhombus', center:1, w8:.7},
+    {k:'rect', id:'dec', mo:2, track:0, x:330, y:236, w:210, h:116, st:'yellow',
+     shape:'rhombus', center:1, w8:.7},
     {k:'type', id:'dec', track:0, w8:.6, lines:[{cls:'h3', t:'which\nchannel?'}]},
     {k:'wire', from:['you','r'], to:['dec','l'], track:0, head:'block', w8:.4},
-    {k:'rect', id:'end', mo:6, track:0, x:880, y:222, w:230, h:148, st:'green',
-     shape:'rounded', cls:'grad shadow', sel:1, dash:'d-long', w8:.7},
-    {k:'type', id:'end', track:0, w8:1.1, lines:[
-      {cls:'h3', t:'end'},
-      {cls:'h2', t:'See you soon'}]},
-    {k:'reveal', id:'end', track:0, w8:.9, items:[
-      {cls:'dim', t:'Thanks for scrolling all the way down.'}
-    ]},
 
-    {k:'rect', id:'mail', mo:3, track:1, x:540, y:140, w:300, h:80, st:'blue', shape:'cut', cls:'shadow', ic:'email',
+    {k:'rect', id:'mail', mo:3, track:1, x:620, y:133, w:480, h:90, st:'blue',
+     shape:'cut', cls:'shadow', ic:'email',
      href:'mailto:tiendat942003@gmail.com', w8:.6},
     {k:'type', id:'mail', track:1, w8:.9, lines:[
       {cls:'h3', t:'email'},{cls:'mono', t:'tiendat942003@gmail.com'}]},
     {k:'wire', from:['dec','r'], to:['mail','l'], track:1, label:'hiring', head:'open', w8:.4},
-    {k:'wire', from:['mail','r'], to:['end','l'], track:1, head:'classic', w8:.4},
 
-    {k:'rect', id:'li', mo:4, track:2, x:540, y:256, w:300, h:80, st:'blue', shape:'cut', cls:'shadow', ic:'linkedin',
+    {k:'rect', id:'li', mo:4, track:2, x:620, y:249, w:480, h:90, st:'blue',
+     shape:'cut', cls:'shadow', ic:'linkedin',
      href:'https://www.linkedin.com/in/lohoangtiendat-david', w8:.6},
     {k:'type', id:'li', track:2, w8:.9, lines:[
       {cls:'h3', t:'linkedin'},{cls:'mono', t:'/in/lohoangtiendat-david'}]},
     {k:'wire', from:['dec','r'], to:['li','l'], track:2, label:'hello', head:'open', w8:.4},
-    {k:'wire', from:['li','r'], to:['end','l'], track:2, head:'classic', w8:.4},
 
-    {k:'rect', id:'gh', mo:5, track:3, x:540, y:372, w:300, h:80, st:'blue', shape:'cut', cls:'shadow', ic:'github',
+    {k:'rect', id:'gh', mo:5, track:3, x:620, y:365, w:480, h:90, st:'blue',
+     shape:'cut', cls:'shadow', ic:'github',
      href:'https://github.com/dat94-03', w8:.6},
     {k:'type', id:'gh', track:3, w8:.9, lines:[
       {cls:'h3', t:'github'},{cls:'mono', t:'github.com/dat94-03'}]},
-    {k:'wire', from:['dec','r'], to:['gh','l'], track:3, label:'code', head:'open', w8:.4},
-    {k:'wire', from:['gh','r'], to:['end','l'], track:3, head:'classic', w8:.4}
+    {k:'wire', from:['dec','r'], to:['gh','l'], track:3, label:'code', head:'open', w8:.4}
   ]
 }
 ];
@@ -1745,8 +2141,7 @@ SCENES.forEach((sc, si)=>{
 
   const tag = document.createElement('div');
   tag.className = 'scene-tag';
-  tag.innerHTML = `<b>${String(si+1).padStart(2,'0')}</b><span>${sc.name}</span>
-                   <span style="opacity:.55">· ${trackIds.length} parallel</span>`;
+  tag.innerHTML = `<b>${String(si+1).padStart(2,'0')}</b><span>${sc.name}</span>`;
   stage.appendChild(tag);
 
   const svg = document.createElementNS(SVGNS,'svg');
@@ -1917,12 +2312,26 @@ SCENES.forEach((sc, si)=>{
 
     if(s.k==='type'){
       const host = sh.body;
+      /* A line is normally one run of text, but `segs` splits it into
+         pieces that can be styled apart — so a title can carry two
+         colours and still type as one line. The typing is unchanged:
+         the character count is spent across the pieces in order. */
       const lines = s.lines.map(l=>{
         const d = document.createElement('div');
         d.className = 'ln '+(l.cls||'p');
-        d.innerHTML = `<span class="tx"></span><i class="caret"></i>`;
+        const tx = document.createElement('span');
+        tx.className = 'tx';
+        const parts = (l.segs || [{t:l.t}]).map(g=>{
+          const sp = document.createElement('span');
+          if(g.cls) sp.className = g.cls;
+          tx.appendChild(sp);
+          return {sp, t:g.t};
+        });
+        const caret = document.createElement('i');
+        caret.className = 'caret';
+        d.append(tx, caret);
         host.appendChild(d);
-        return {el:d, tx:d.querySelector('.tx'), caret:d.querySelector('.caret'), t:l.t};
+        return {el:d, parts, caret, t:parts.map(p=>p.t).join('')};
       });
       const chars = lines.reduce((a,l)=>a+l.t.length,0);
       o.apply = t=>{
@@ -1930,7 +2339,11 @@ SCENES.forEach((sc, si)=>{
         let n = Math.round(chars*tt), active = -1;
         lines.forEach((l,i)=>{
           const take = Math.max(0, Math.min(l.t.length, n));
-          l.tx.textContent = l.t.slice(0, take);
+          let left = take;                       /* spend it across the pieces */
+          l.parts.forEach(p=>{
+            p.sp.textContent = p.t.slice(0, Math.max(0, Math.min(p.t.length, left)));
+            left -= p.t.length;
+          });
           if(take>0 && take<l.t.length && active<0) active = i;
           n -= l.t.length;
           l.caret.classList.remove('on');
@@ -1994,9 +2407,13 @@ SCENES.forEach((sc, si)=>{
           }else if(it.cls==='chips' || it.cls==='flowline' || it.cls==='icrow'){
             d.innerHTML = it.html.map((h,i)=>
               it.cls==='flowline'
-                ? `<b>${iconFor(h)}${h}</b>${i<it.html.length-1?'<s>▸</s>':''}`
+                ? `<b>${h}</b>${i<it.html.length-1?'<s>▸</s>':''}`
                 : it.cls==='icrow'
-                  ? iconFor(h,'lg')
+                  /* ['Terraform','IaC'] captions the mark with the part
+                     of the job it stands for; a bare string does not */
+                  ? (Array.isArray(h)
+                      ? `<span class="icdef">${iconFor(h[0],'lg')}<i>${h[1]}</i></span>`
+                      : iconFor(h,'lg'))
                   : `<span class="chip">${iconFor(h)}${h}</span>`).join('');
           }else{
             d.textContent = it.t;
@@ -2189,11 +2606,43 @@ const progFill= document.getElementById('progFill');
 /* ============================================================
    LAYOUT
    ============================================================ */
+/* Where a page's shapes actually sit inside its canvas, in canvas
+   units. A page's vh is generous — the drawing rarely starts at 0 or
+   ends at vh — so both the centring and the scene tag are measured off
+   the shapes rather than off the canvas box. Cached: the step list
+   never changes after build. */
+const boxCache = new WeakMap();
+function contentBox(def){
+  let box = boxCache.get(def);
+  if(!box){
+    const r = def.steps.filter(s=>s.k==='rect' && typeof s.y === 'number');
+    box = r.length ? {
+      top:  Math.min(...r.map(s=>s.y)),
+      bottom: Math.max(...r.map(s=>s.y + s.h)),
+      left: Math.min(...r.map(s=>s.x))
+    } : {top:0, bottom:def.vh, left:0};
+    box.mid = (box.top + box.bottom) / 2;
+    boxCache.set(def, box);
+  }
+  return box;
+}
+
 function layout(){
   if(NARROW){ frameNeeded(); return; }
-  /* the rails need ~50px a side; everything else is for the diagram */
-  const availH = innerHeight - 116;   /* 52 topbar + 30 status + scene tag */
-  const availW = innerWidth - (innerWidth>860 ? 104 : 28);
+  /* the rails need ~50px a side; everything else is for the diagram.
+     An open shape panel takes its width off the canvas too — read it
+     from the stylesheet so the two never disagree. */
+  const palW = parseFloat(
+    getComputedStyle(document.body).getPropertyValue('--pal-w')) || 0;
+  /* How much height the fit has to leave spare. Not the same as the
+     chrome: the page is centred in the VISIBLE band (see CHROME_NUDGE),
+     and this reserve only has to be generous enough that the top half
+     of the leftover gap still clears the topbar with the scene tag in
+     it. 110 is comfortably past that on every page — check-center
+     verifies it — and keeps the fit width-bound, which is what lets
+     collapsing the shape panel widen the document. */
+  const availH = innerHeight - 110;
+  const availW = innerWidth - (innerWidth>860 ? 104 : 28) - palW;
   /* A drawio file has one zoom level, not one per page. Fitting each
      page independently made the shortest page render biggest, so the
      document takes a single zoom: whatever the tightest page allows. */
@@ -2201,7 +2650,30 @@ function layout(){
     ...built.map(b=>Math.min(availW/b.def.vw, availH/b.def.vh)));
   built.forEach(b=>{
     b.k = k;
-    b.stage.style.transform = `translate3d(0,0,0) scale(${b.k})`;
+    /* Flow-centring only lands where you expect while the UNSCALED page
+       still fits the viewport. Once it is taller, Chrome pins the
+       overflow to the top edge and the scaled page drops by half the
+       excess — so take that back here, per page, since each has its
+       own height. */
+    /* Then centre on the DRAWING, not on the canvas. A page's shapes
+       rarely sit in the middle of its own vh — page 03 ran 88..746 of
+       774, so it read low. Measuring the shapes keeps every page
+       centred without nine sets of hand-tuned coordinates, and keeps
+       it true when the content changes. */
+    const box = contentBox(b.def);
+    b.off0 = CHROME_NUDGE
+           + Math.min(0, (innerHeight - b.def.vh) / 2)
+           + (b.def.vh / 2 - box.mid) * k;
+    /* and park the page label on the drawing's top-left corner, not the
+       canvas's — otherwise it floats off into whatever slack the canvas
+       happens to have above the shapes, and on the taller pages that
+       pushed it up under the topbar. */
+    const tag = b.stage.querySelector('.scene-tag');
+    if(tag){
+      tag.style.left = box.left + 'px';
+      tag.style.top  = (box.top - 34) + 'px';
+    }
+    b.stage.style.transform = `translate3d(0,${b.off0}px,0) scale(${b.k})`;
     b.tracks.forEach(t=>
       t.cursor.el.querySelector('.inner').style.transform = `scale(${1/b.k})`);
   });
@@ -2220,6 +2692,16 @@ function layout(){
    ============================================================ */
 const TAU = 110;                   /* damping time constant, ms       */
 const PARA = REDUCED ? 0 : 44;     /* parallax travel per scene, px   */
+/* The chrome is not symmetric — a 52px topbar above, a 30px status bar
+   below — so a page centred in the viewport sits too high by half the
+   difference. Note this is the VISIBLE band: layout() reserves more
+   than 52 above so the scene tag has room, but reserving space and
+   centring in it are different things, and centring in the reserve put
+   every page ~30px low. This has to be a translate rather than padding
+   on .sticky: the stage is scaled about its centre, so padding its
+   layout box smaller than the unscaled page makes Chrome pin the
+   overflow to the top edge and the scaled result lands ~60px low. */
+const CHROME_NUDGE = (52 - 30) / 2;
 let running = false, prevTs = 0, idleUntil = 0;
 let introDone = false;             /* latches once the guide is dismissed */
 
@@ -2264,7 +2746,7 @@ function frame(ts){
 
     /* parallax drift — always proportional to scroll, both directions */
     if(b.visible || b.lastVisible){
-      const off = (0.5 - b.view) * PARA;
+      const off = (b.off0 || 0) + (0.5 - b.view) * PARA;
       b.stage.style.transform = `translate3d(0,${off.toFixed(2)}px,0) scale(${b.k})`;
     }
     if(b.wasLive !== b.visible){
@@ -2545,10 +3027,9 @@ function tightenIconTiles(){
 }
 tightenIconTiles();
 
-/* the guide advertises the real shape count, and clicking it starts the show */
-document.getElementById('introCount').textContent =
-  `empty canvas · 0 of ${built.reduce((a,b)=>a+b.shapeCount,0)} shapes`;
-document.getElementById('introScenes').textContent = built.length;
+document.getElementById('outroPages').textContent = built.length;
+
+/* clicking the guide starts the show */
 document.getElementById('introCard').onclick = ()=>
   scrollTo({top:innerHeight*0.85, behavior:'smooth'});
 
@@ -2610,7 +3091,8 @@ document.getElementById('introCard').onclick = ()=>
    ============================================================ */
 (function(){
   if(!matchMedia('(hover:hover) and (pointer:fine)').matches) return;
-  const SKIP = '.shp, .topbar, .status, .nav, .tools, .intro, .outro, .youtag, a, button';
+  const SKIP = '.shp, .topbar, .status, .nav, .tools, .palette, .pal-tab, '+
+               '.sticker, .intro, .outro, .youtag, a, button';
   const band = document.createElement('div');
   band.className = 'band';
   document.body.appendChild(band);
@@ -2689,6 +3171,200 @@ document.getElementById('introCard').onclick = ()=>
     hideT = setTimeout(()=>{ tag.style.opacity = 0; }, 1400);
   }, {passive:true});
   addEventListener('mouseleave', ()=>{ tag.style.opacity = 0; });
+})();
+
+/* ============================================================
+   SHAPE PALETTE — the left panel, and the icons you drag off it.
+   A dropped icon is not a decoration pinned to the screen: it is
+   appended to that page's stage, so it lives in canvas coordinates,
+   scales with the document zoom, scrolls away with its page and is
+   still there when you come back. Reposition it, select it, delete
+   it; the board is remembered across reloads.
+   ============================================================ */
+(function(){
+  const panel  = document.getElementById('palette');
+  const palBody= document.getElementById('palBody');
+  const tab    = document.getElementById('palOpen');
+  const K_SHAPES = 'portfolio-shapes';
+  const K_OPEN   = 'portfolio-palette';
+  const MARGIN = 6;   /* keep a drop this far inside the page */
+
+  /* ---------- build the sections ---------- */
+  const CARET = `<svg width="9" height="9" viewBox="0 0 24 24" fill="none"
+    stroke="currentColor" stroke-width="3" stroke-linecap="round"
+    stroke-linejoin="round"><path d="M6 9l6 6 6-6"/></svg>`;
+
+  PALETTE.forEach(sec=>{
+    const box = document.createElement('div');
+    box.className = 'pal-sec' + (sec.shut ? ' shut' : '');   /* all open */
+    const h = document.createElement('h4');
+    h.innerHTML = CARET + sec.name;
+    h.onclick = ()=> box.classList.toggle('shut');
+    const grid = document.createElement('div');
+    grid.className = 'pal-grid';
+    sec.items.forEach(label=>{
+      const html = iconFor(label, '', true);
+      if(!html) return;                       /* no tile, no entry */
+      const hold = document.createElement('div');
+      hold.innerHTML = html;
+      const ic = hold.firstElementChild;
+      ic.dataset.label = label;
+      ic.title = label;
+      grid.appendChild(ic);
+    });
+    box.append(h, grid);
+    palBody.appendChild(box);
+  });
+
+  /* ---------- open / collapse ---------- */
+  function setOpen(on, persist){
+    document.body.classList.toggle('pal-open', on);
+    if(persist !== false){ try{ localStorage.setItem(K_OPEN, on ? '1' : '0'); }catch(e){} }
+    layout();
+  }
+  document.getElementById('palClose').onclick = ()=> setOpen(false);
+  tab.onclick = ()=> setOpen(true);
+
+  /* ---------- the board ----------
+     Deliberately not persisted. A reload already wipes the drawing and
+     starts the runners over, so shapes surviving it would be the one
+     thing on the canvas that outlived the reset. Clear board, every
+     time; a stale localStorage board from an older visit is dropped. */
+  try{ localStorage.removeItem(K_SHAPES); }catch(e){}
+
+  function place(b, label, left, top){
+    const el = document.createElement('div');
+    el.className = 'sticker';
+    el.dataset.label = label;
+    el.innerHTML = iconFor(label, '', true) + `<b></b>` +
+      ['tl','tr','bl','br'].map(c=>`<i class="hd ${c}"></i>`).join('');
+    el.querySelector('b').textContent = label;
+    el.style.left = left + 'px';
+    el.style.top  = top  + 'px';
+    b.stage.appendChild(el);
+    tightenIconTiles();
+    return el;
+  }
+
+  /* centre the tile on the drop point, then keep it on the page */
+  function drop(b, label, cx, cy){
+    const el = place(b, label, 0, 0);
+    const w = el.offsetWidth, h = el.offsetHeight;
+    el.style.left = clamp(cx - w/2, MARGIN, b.def.vw - w - MARGIN) + 'px';
+    el.style.top  = clamp(cy - h/2, MARGIN, b.def.vh - h - MARGIN) + 'px';
+    return el;
+  }
+
+  /* ---------- which page is under the pointer ---------- */
+  function stageAt(x, y){
+    let best = null, bestSeen = 0;
+    built.forEach(b=>{
+      const r = b.stage.getBoundingClientRect();
+      if(x < r.left || x > r.right || y < r.top || y > r.bottom) return;
+      /* at a page boundary two stages overlap the pointer — the one
+         showing more of itself is the one you meant to draw on */
+      const seen = Math.max(0, Math.min(r.bottom, innerHeight) - Math.max(r.top, 0));
+      if(seen > bestSeen){ bestSeen = seen; best = {b, r}; }
+    });
+    return best;
+  }
+  const toStage = (hit, x, y)=>[
+    (x - hit.r.left) / hit.b.k,
+    (y - hit.r.top)  / hit.b.k
+  ];
+
+  /* ---------- selection ---------- */
+  const picked = ()=> document.querySelector('.sticker.pick');
+  function pick(el){
+    document.querySelectorAll('.sticker.pick').forEach(s=>s.classList.remove('pick'));
+    if(el) el.classList.add('pick');
+  }
+
+  /* ---------- dragging: off the panel, and around the canvas ---------- */
+  let ghost = null, carry = null;
+
+  function moveGhost(e){
+    ghost.style.left = e.clientX + 'px';
+    ghost.style.top  = e.clientY + 'px';
+  }
+
+  addEventListener('pointerdown', e=>{
+    if(e.button) return;
+
+    /* a) new shape out of the panel */
+    const tile = e.target.closest('.pal-grid .ic');
+    if(tile){
+      e.preventDefault();
+      carry = {label: tile.dataset.label};
+      ghost = document.createElement('div');
+      ghost.className = 'pal-ghost';
+      ghost.innerHTML = iconFor(carry.label, '', true);
+      document.body.appendChild(ghost);
+      tightenIconTiles();
+      moveGhost(e);
+      return;
+    }
+
+    /* b) one already on the canvas: select, and carry it if dragged */
+    const s = e.target.closest('.sticker');
+    if(s){
+      e.preventDefault();
+      pick(s);
+      const r = s.getBoundingClientRect();
+      const b = built.find(x=>x.stage.contains(s));
+      carry = {el:s, b, dx:(e.clientX - r.left)/b.k, dy:(e.clientY - r.top)/b.k};
+      s.classList.add('drag');
+      return;
+    }
+
+    /* c) blank canvas clears the selection, like the editor */
+    if(!e.target.closest('.palette, .topbar, .status')) pick(null);
+  });
+
+  addEventListener('pointermove', e=>{
+    if(!carry) return;
+    if(ghost){ moveGhost(e); return; }
+    const {el, b} = carry;
+    const r = b.stage.getBoundingClientRect();
+    el.style.left = clamp((e.clientX - r.left)/b.k - carry.dx,
+                          MARGIN, b.def.vw - el.offsetWidth  - MARGIN) + 'px';
+    el.style.top  = clamp((e.clientY - r.top )/b.k - carry.dy,
+                          MARGIN, b.def.vh - el.offsetHeight - MARGIN) + 'px';
+  }, {passive:true});
+
+  addEventListener('pointerup', e=>{
+    if(!carry) return;
+    if(ghost){
+      ghost.remove(); ghost = null;
+      const hit = stageAt(e.clientX, e.clientY);
+      if(hit){
+        const [x, y] = toStage(hit, e.clientX, e.clientY);
+        pick(drop(hit.b, carry.label, x, y));
+      }
+    }else{
+      carry.el.classList.remove('drag');
+    }
+    carry = null;
+  });
+
+  /* ---------- remove ---------- */
+  addEventListener('keydown', e=>{
+    if(e.key === 'Escape'){ pick(null); return; }
+    if(e.key !== 'Delete' && e.key !== 'Backspace') return;
+    const s = picked();
+    if(!s) return;
+    e.preventDefault();
+    s.remove();
+  });
+
+  /* the replay button and a reload both wipe the drawing — take the
+     dropped shapes with them, so "wipe the board" means the board */
+  document.getElementById('replay').addEventListener('click', ()=>
+    document.querySelectorAll('.sticker').forEach(s=>s.remove()));
+
+  let wasOpen = null;
+  try{ wasOpen = localStorage.getItem(K_OPEN); }catch(e){}
+  setOpen(!NARROW && wasOpen !== '0', false);
 })();
 
 layout();

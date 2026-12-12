@@ -2,7 +2,7 @@
 
 A portfolio that draws itself. The page is a **draw.io canvas**, and as you
 scroll, a team of cursors drags out the shapes, types the labels and pulls the
-connectors — nine pages of diagram, built live.
+connectors — ten pages of diagram, built live.
 
 **Live:** https://dat94-03.github.io/portfolio/
 
@@ -31,22 +31,31 @@ Two rules shape the whole interaction:
   at the same scale — the tightest page's fit — so no page reads bigger than
   another.
 
-## The nine pages
+## The ten pages
 
 | # | Page | |
 |---|---|---|
 | 01 | Title | photo, name, role, stack |
 | 02 | About me | how I work |
-| 03 | Education & certs | HUST · IT2 · K66, Excellent Graduate, AWS SAP + SAA, TOEIC 920, and the paperwork |
-| 04 | FPT Software | the employer, branching to three projects |
+| 03 | Education & certs | HUST · IT2 · K66, Excellent Graduate (CPA 3.75), AWS SAP + SAA, TOEIC 920, and the paperwork |
+| 04 | FPT Software | the employer, branching to four projects |
 | 05 | Project A | Internal Developer Platform on Backstage (Japan) |
 | 06 | Project B | Enterprise AWS Landing Zone, 1,000+ accounts (Germany) |
 | 07 | Project C | CI/CD governance & DevSecOps (Singapore) |
-| 08 | Toolbox | what I actually use |
-| 09 | Contact | a flowchart that ends in an email address |
+| 08 | Project D | AI platform for M&A — Claude on Bedrock, MCP gateway (Germany) |
+| 09 | Toolbox | the tools I'd defend in an interview, by domain |
+| 10 | Contact | a flowchart that ends in an email address |
 
 ## Things worth clicking
 
+- **The Shapes panel** — the left rail is a real shape library: ~160 tools in
+  ten shelves, with the whole AWS set on one of them. Drag one onto the canvas
+  and it becomes part of that page's drawing — in canvas coordinates, so it
+  scales with the document zoom and is still there when you scroll back. Drag
+  it again to move it, click to select, `⌫` to delete. A reload clears the
+  board, the same way it restarts the drawing. While the panel is open the
+  canvas gives up that much width, so the document's single zoom is computed
+  around it, exactly as the editor does.
 - **Drag on empty canvas** — rubber-band select, like the editor. Click a shape
   to select it alone, `Esc` to clear.
 - **Photo thumbnails** — open a preview dialog with the filename in its title
@@ -58,18 +67,51 @@ Two rules shape the whole interaction:
 
 ## Built with
 
-Nothing. One `index.html`, one `icons.js`, and the images.
+Nothing. One `index.html`, two generated data files, and the images.
 
-No framework, no build step, no bundler, no runtime dependency, no network
-request. Brand marks are inlined path data from
-[Simple Icons](https://simpleicons.org) (CC0); logos and photographs are mine.
+No framework, no build step, no bundler, no runtime dependency, no third-party
+request.
 
 ```
-index.html     the page: styles, the nine pages' data, and the engine
-icons.js       official brand mark path data
+index.html     the page: styles, the ten pages' data, and the engine
+icons.js       official brand mark path data (Simple Icons)
+artwork.js     generated — which logo file belongs to which tool
+logos/cncf/    project icons from the CNCF artwork set
+logos/aws/     AWS Architecture Icons
+logos/vendor/  the rest, mostly from the CNCF landscape
 logos/         institution and employer logos
 photos/        gallery images (thumbnail + full for each)
+tools/         one-off generators for artwork.js — never run by the site
 ```
+
+### Where the icons come from
+
+Every tile is a real mark, not a drawing of one. In order of preference:
+
+| Source | Used for | Licence |
+|---|---|---|
+| [CNCF artwork](https://github.com/cncf/artwork) | CNCF projects — Kubernetes, Istio, Argo, Flux, … | Apache-2.0 / CC-BY |
+| [AWS Architecture Icons](https://aws.amazon.com/architecture/icons/) | every AWS service | AWS asset terms |
+| [CNCF landscape](https://github.com/cncf/landscape) | Calico, HAProxy, Grafana Loki/Mimir/Tempo, … | per project |
+| [Simple Icons](https://simpleicons.org) | everything else with a published mark | CC0 |
+
+All of it is normalised at render time: the artwork arrives at every ratio,
+some with its own background and some without, so each tile is a square-ish
+plate tinted and edged in that icon's own main colour — except the AWS icons,
+which already ship as a square with their category gradient and so run
+full-bleed. A tool with no mark I can source draws a `?` rather than a
+lookalike.
+
+To refresh or extend the set:
+
+```sh
+git clone https://github.com/cncf/artwork.git ../artwork
+./tools/fetch-vendor-logos.sh                 # stages the non-CNCF logos
+node tools/sync-cncf-icons.mjs ../artwork     # rewrites artwork.js + logos/
+```
+
+Every mark remains the trademark of its project or vendor; none of this
+implies their endorsement.
 
 ## Running it
 
