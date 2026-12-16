@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Lỗ Hoàng Tiến Đạt (David) — DevOps &amp; Platform Engineer</title>
+<title>Lỗ Hoàng Tiến Đạt (David) — DevSecOps / Cloud / Platform Engineer</title>
 <!-- the same three boxes as the toolbar brand, inlined so the tab icon
      costs no request and there is no favicon.ico 404 -->
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Crect x='1.5' y='2' width='9' height='6.5' rx='1' fill='%23dae8fc' stroke='%236c8ebf'/%3E%3Crect x='13.5' y='9' width='9' height='6.5' rx='1' fill='%23d5e8d4' stroke='%2382b366'/%3E%3Crect x='1.5' y='15.5' width='9' height='6.5' rx='1' fill='%23ffe6cc' stroke='%23d79b00'/%3E%3Cpath d='M10.5 5.3h3.5v6.9M10.5 18.7h3.5v-6.5' fill='none' stroke='%23888' stroke-width='1.1'/%3E%3C/svg%3E">
@@ -994,9 +994,13 @@ body.narrow .shp .body,
 body.narrow .shp .lane-body{padding:13px 15px}
 body.narrow .shp .lane-h{display:none}
 body.narrow .shp .lane-body{margin-left:0}
-/* the photo shape gets a sensible portrait crop instead of a fixed box */
+/* The photo shape gets a sensible portrait crop instead of a fixed box.
+   The desktop object-position is tuned for a 320x400 portrait box; at
+   56vw the slice was short and wide enough to land above the face, so
+   keep the box portrait-ish on a phone too. */
 body.narrow .shp .photo{
-  position:static;width:100% !important;height:min(56vw,280px) !important;
+  position:static;width:100% !important;height:min(92vw,360px) !important;
+  object-position:50% 45% !important;
 }
 body.narrow .shp > .ic-badge{top:13px;right:14px}
 
@@ -1028,6 +1032,9 @@ body.narrow .topbar .brand em{font-size:10.5px;padding:1px 6px}
 body.narrow .topbar .brand svg{width:18px;height:18px}
 body.narrow .topbar button{padding:5px 10px;font-size:11.5px}
 body.narrow .status{height:34px}
+/* The note is scaled 1.5x on desktop. On a phone the card is already sized
+   to the viewport, so scaling it again pushed the copy past both edges. */
+body.narrow .intro .wrap{--intro-s:1}
 body.narrow .intro .card{width:min(92vw,420px);padding:24px 22px 22px}
 body.narrow .intro h1{font-size:25px}
 body.narrow .intro p{font-size:12px}
@@ -1627,26 +1634,25 @@ const PROJECTS = [
     desc:'An enterprise Landing Zone over the global and China partitions: governance, '+
          'central security, inspected hub-and-spoke networking.',
     stats:[['1,000+','AWS accounts under governance'],
-           ['2','AWS partitions — global and China'],
-           ['< 1 hour','account onboarding, was days']],
+           ['2','AWS partitions — global and China']],
     pipe:['request','AFT pipeline','global baseline','per-account TF','Step Functions','ServiceNow/CMDB','live'],
     pipeNote:'Three-phase customisation, with CMDB registration on the way out.',
     resp:[
-      'Ran a Landing Zone of 1,000+ accounts over 2 AWS partitions',
-      'Account vending with Control Tower Account Factory (AFT)',
+      'Operated a Landing Zone of 1,000+ accounts over 2 AWS partitions',
+      'Ran incident response, handling tickets through ServiceNow',
+      'Ran account vending on Control Tower Account Factory (AFT)',
       'Three-phase customisation: baseline, per-account TF, hooks',
       'Guardrails: SCPs, Config, GuardDuty, Inspector, Macie',
-      'Handled incident tickets via ServiceNow',
-      'GitHub Actions CI/CD: multi-region matrices, OIDC roles',
+      'Maintained and extended GitHub Actions CI/CD and OIDC roles',
       'Hub-and-spoke: Transit Gateway, Network Firewall inspection',
-      'Golden-AMI factory on Image Builder, CIS-hardened, SCP-enforced'
+      'Designed and built the golden-AMI factory, CIS-hardened'
     ],
     stack:['Control Tower','AFT','Terraform','GitHub Actions','Transit Gateway',
            'Image Builder','SCP','Security Hub','GuardDuty']
   },
   {
     id:'proj-c', letter:'C', dash:'d-dashdot', name:'Project C · DevSecOps', st:'green',
-    customer:'Singapore customer',
+    customer:'Singapore customer · banking',
     title:'CI/CD Governance & DevSecOps',
     role:'DevOps Engineer', when:'May 2023 — Jan 2024',
     desc:'Standardised CI/CD and security across teams: central pipeline components, '+
@@ -1671,7 +1677,7 @@ const PROJECTS = [
   },
   {
     id:'proj-d', letter:'D', dash:'d-dot', name:'Project D · AI Platform', st:'purple',
-    customer:'German energy customer',
+    customer:'Germany customer · energy',
     title:'AI Platform for M&A on AWS',
     role:'DevOps / Cloud Engineer', when:'',
     desc:'Built the AWS layer of an AI platform for an M&A team: Claude on Amazon '+
@@ -1682,7 +1688,7 @@ const PROJECTS = [
     pipeNote:'Every change is planned on the pull request and deployed by GitHub '+
              'Actions through short-lived OIDC roles; no long-lived AWS keys.',
     resp:[
-      'Terraform platform: 6 layered stacks, 14 reusable modules, contracts between layers in SSM',
+      'Terraform platform: layered stacks, contracts between layers in SSM',
       'GitHub Actions CI/CD: plan on every PR, deploy on merge, nightly drift check, OIDC roles per account',
       'Policy and quality gates: tflint, Trivy, OPA/Conftest policies and 60 Terraform tests in CI',
       'Security baseline: KMS keys per data class, Secrets Manager, strict security groups, EU-only model access',
@@ -1704,7 +1710,7 @@ const FPT_SCENE = {
      shape:'rounded', cls:'grad shadow', sel:1, dash:'d-dot', w8:1},
     {k:'type', id:'fpt', track:0, w8:1.4, lines:[
       {cls:'h2', t:'FPT Software'},
-      {cls:'dim', t:'DevOps / Platform Engineer · Jan 2025 — present\nHanoi, Vietnam'}]},
+      {cls:'dim', t:'DevSecOps / Cloud / Platform Engineer\nJan 2025 to Present · Hanoi, Vietnam'}]},
     {k:'reveal', id:'fpt', track:0, w8:1.1, items:[
       {cls:'icrow', html:['FPT']},
       {cls:'p', t:'Outsourcing engineer on international accounts. These are the four projects I am proudest of here.'}
@@ -1759,7 +1765,7 @@ const FPT_SCENE = {
       {cls:'h3', t:'project d'},
       {cls:'h2', t:'AI Platform for M&A on AWS'}]},
     {k:'reveal', id:'pd', track:0, w8:.9, items:[
-      {cls:'dim', t:'German energy customer · DevOps / Cloud Engineer'},
+      {cls:'dim', t:'Germany customer · DevOps / Cloud Engineer'},
       {cls:'li', t:'Claude on Bedrock, an MCP gateway, all as Terraform'}
     ]},
     {k:'wire', from:['fpt','r'], to:['pd','l'], track:0, label:'D', head:'classic', w8:.5}
@@ -1855,7 +1861,7 @@ const SCENES = [
     {k:'type', id:'hero', track:1, w8:2.2, lines:[
       /* one line, two colours — see `segs` in the type step */
       {cls:'h1', segs:[{t:'Lỗ Hoàng Tiến Đạt', cls:'hl'},{t:' - '},{t:'David'}]},
-      {cls:'h2',  t:'DevOps & Platform Engineer'},
+      {cls:'h2',  t:'DevSecOps / Cloud / Platform Engineer'},
       {cls:'dim', t:'Hanoi, Vietnam · UTC+7\nComputer Engineering, SOICT–HUST K66'}
     ]},
     {k:'reveal', id:'hero', track:1, w8:1.3, items:[
@@ -1983,36 +1989,43 @@ FPT_SCENE,
   /* Scores were invented — nobody can honestly put a number on their own
      Terraform. Each shelf just names the tools I would actually defend in
      an interview, and the shelf it sits on is the claim. */
-  id:'skills', name:'Toolbox', len:2.8, vw:1180, vh:620,
+  id:'skills', name:'Toolbox', len:2.8, vw:1180, vh:700,
   steps:[
-    {k:'rect', id:'g1', mo:1, track:0, x:70, y:84, w:500, h:200, st:'blue', shape:'container',
+    {k:'rect', id:'g1', mo:1, track:0, x:70, y:84, w:500, h:212, st:'blue', shape:'container',
      cap:'cloud &amp; landing zone', meta:'core', ic:'aws', sel:1, dash:'d-dot', w8:.8},
     {k:'reveal', id:'g1', track:0, w8:1.6, items:[
       {cls:'chips', html:['AWS','Control Tower','Organizations','AFT','Terraform',
-        'Transit Gateway','VPC','IPAM','EC2','ECS','EKS']}
+        'CloudFormation','Transit Gateway','VPC','IPAM','EC2','ECS','EKS']}
     ]},
-    {k:'rect', id:'g3', mo:3, track:0, x:70, y:312, w:500, h:158, st:'orange', shape:'container',
+    {k:'rect', id:'g3', mo:3, track:0, x:70, y:324, w:500, h:200, st:'orange', shape:'container',
      cap:'observability &amp; ops', meta:'core', ic:'prometheus', cls:'dotted', w8:.8},
     {k:'reveal', id:'g3', track:0, w8:1.3, items:[
-      {cls:'chips', html:['CloudWatch','OpenTelemetry','CloudTrail','Config',
-        'Systems Manager']}
+      {cls:'chips', html:['CloudWatch','Prometheus','Grafana','Fluent Bit',
+        'OpenTelemetry','CloudTrail','Config','Systems Manager']}
     ]},
 
-    {k:'rect', id:'g2', mo:2, track:1, x:610, y:84, w:500, h:200, st:'purple', shape:'container',
+    {k:'rect', id:'g2', mo:2, track:1, x:610, y:84, w:500, h:212, st:'purple', shape:'container',
      cap:'platform &amp; delivery', meta:'core', ic:'github actions', w8:.8},
     {k:'reveal', id:'g2', track:1, w8:1.6, items:[
       {cls:'chips', html:['Backstage','GitHub Actions','Jenkins','GitLab','Bitbucket',
         'Docker','Kubernetes','Nexus','TypeScript','Python','Ansible']}
     ]},
-    {k:'rect', id:'g4', mo:4, track:1, x:610, y:312, w:500, h:190, st:'green', shape:'container',
+    {k:'rect', id:'g4', mo:4, track:1, x:610, y:324, w:500, h:200, st:'green', shape:'container',
      cap:'security &amp; governance', meta:'in every change', cls:'group', w8:.8},
     {k:'reveal', id:'g4', track:1, w8:1.6, items:[
       {cls:'chips', html:['IAM','IAM Identity Center','SCP','Security Hub','GuardDuty',
         'Inspector','Macie','Secrets Manager','Checkov','SonarQube']}
     ]},
 
+    {k:'rect', id:'g5', mo:5, track:0, x:70, y:564, w:1040, h:104, st:'yellow', shape:'container',
+     cap:'ai tooling', meta:'daily', ic:'claude code', cls:'hair', w8:.8},
+    {k:'reveal', id:'g5', track:0, w8:1.3, items:[
+      {cls:'chips', html:['Claude','GitHub Copilot','Codex','Antigravity','OpenRouter']}
+    ]},
+
     {k:'wire', from:['g1','r'], to:['g2','l'], track:2, head:'open', w8:.5},
-    {k:'wire', from:['g3','r'], to:['g4','l'], track:2, head:'open', w8:.5}
+    {k:'wire', from:['g3','r'], to:['g4','l'], track:2, head:'open', w8:.5},
+    {k:'wire', from:['g3','b'], to:['g5','t'], track:2, head:'open', w8:.4}
   ]
 },
 
