@@ -1637,7 +1637,7 @@ const RUNNERS = [
 const PROJECTS = [
   {
     id:'proj-a', letter:'A', dash:'d-short', name:'Project A · IDP', st:'blue',
-    customer:'Japan customer · automotive enterprise',
+    customer:'Nissan Motor Co., Ltd · automotive · Japan',
     title:'Internal Developer Platform',
     role:'Platform Engineer', when:'Jul 2025 — present',
     desc:'A self-service portal for a large automotive enterprise: launch an AWS '+
@@ -1662,7 +1662,7 @@ const PROJECTS = [
   },
   {
     id:'proj-b', letter:'B', dash:'d-long', name:'Project B · Landing Zone', st:'orange',
-    customer:'Germany customer · chemical manufacturer',
+    customer:'Covestro AG · chemical manufacturing · Germany',
     title:'Enterprise AWS Landing Zone',
     role:'Cloud Engineer', when:'Aug 2024 — Jul 2025',
     desc:'An enterprise Landing Zone over the global and China partitions: governance, '+
@@ -1685,33 +1685,8 @@ const PROJECTS = [
            'Image Builder','SCP','Security Hub','GuardDuty']
   },
   {
-    id:'proj-c', letter:'C', dash:'d-dashdot', name:'Project C · DevSecOps', st:'green',
-    customer:'Singapore customer · banking',
-    title:'CI/CD Governance & DevSecOps',
-    role:'DevOps Engineer', when:'May 2023 — Jan 2024',
-    desc:'Standardised CI/CD and security across teams: central pipeline components, '+
-         'automated Jenkins provisioning, enterprise scanning.',
-    stats:[['1 repo','governs every CI definition'],
-           ['4 stages','standardised: build, scan, test, deploy'],
-           ['0','pipelines hand-made in the console']],
-    pipe:['seed job','shared library','build','scan','test','deploy','Nexus'],
-    pipeNote:'Every stage runs in an isolated Kubernetes pod from a golden image.',
-    resp:[
-      'Jenkins Shared Libraries for build, scan, test and deploy',
-      'Centralised every CI Jenkinsfile into one governed repo',
-      'Seed jobs that create and manage Jenkins jobs automatically',
-      'Kubernetes podTemplates on golden images for isolated stages',
-      'BlackDuck, Coverity and SonarQube in the pipelines',
-      'Containerised build and deploy, artifacts in Nexus',
-      'Improved branching consistency and CI governance on GitLab',
-      'Worked across AWS and EKS for reliability and scaling'
-    ],
-    stack:['Jenkins','GitLab','Docker','Kubernetes','Terraform','Ansible',
-           'Nexus','SonarQube','Coverity']
-  },
-  {
-    id:'proj-d', letter:'D', dash:'d-dot', name:'Project D · AI Platform', st:'purple',
-    customer:'Germany customer · energy',
+    id:'proj-c', letter:'C', dash:'d-dot', name:'Project C · AI Platform', st:'purple',
+    customer:'RWE AG · energy · Germany',
     title:'AI Platform for M&A on AWS',
     role:'DevOps / Cloud Engineer', when:'',
     desc:'Built the AWS layer of an AI platform for an M&A team: Claude on Amazon '+
@@ -1733,6 +1708,31 @@ const PROJECTS = [
     ],
     stack:['AWS','Terraform','GitHub Actions','Bedrock','AgentCore','ECS Fargate',
            'Aurora PostgreSQL','Lambda','KMS','CloudWatch','OPA','Entra ID']
+  },
+  {
+    id:'proj-d', letter:'D', dash:'d-dashdot', name:'Project D · DevSecOps', st:'green',
+    customer:'IAG · insurance · Australia',
+    title:'CI/CD Governance & DevSecOps',
+    role:'DevOps Engineer', when:'May 2023 — Jan 2024',
+    desc:'Standardised CI/CD and security across teams: central pipeline components, '+
+         'automated Jenkins provisioning, enterprise scanning.',
+    stats:[['1 repo','governs every CI definition'],
+           ['4 stages','standardised: build, scan, test, deploy'],
+           ['0','pipelines hand-made in the console']],
+    pipe:['seed job','shared library','build','scan','test','deploy','Nexus'],
+    pipeNote:'Every stage runs in an isolated Kubernetes pod from a golden image.',
+    resp:[
+      'Jenkins Shared Libraries for build, scan, test and deploy',
+      'Centralised every CI Jenkinsfile into one governed repo',
+      'Seed jobs that create and manage Jenkins jobs automatically',
+      'Kubernetes podTemplates on golden images for isolated stages',
+      'BlackDuck, Coverity and SonarQube in the pipelines',
+      'Containerised build and deploy, artifacts in Nexus',
+      'Improved branching consistency and CI governance on GitLab',
+      'Worked across AWS and EKS for reliability and scaling'
+    ],
+    stack:['Jenkins','GitLab','Docker','Kubernetes','Terraform','Ansible',
+           'Nexus','SonarQube','Coverity']
   }
 ];
 
@@ -1744,7 +1744,7 @@ const FPT_SCENE = {
      shape:'rounded', cls:'grad shadow', sel:1, dash:'d-dot', w8:1},
     {k:'type', id:'fpt', track:0, w8:1.4, lines:[
       {cls:'h2', t:'FPT Software'},
-      {cls:'dim', t:'DevSecOps / Cloud / Platform Engineer\nJan 2025 to Present · Hanoi, Vietnam'}]},
+      {cls:'dim', t:'DevSecOps / Cloud / Platform Engineer\nJan 2024 to Present · Hanoi, Vietnam'}]},
     {k:'reveal', id:'fpt', track:0, w8:1.1, items:[
       {cls:'icrow', html:['FPT']},
       {cls:'p', t:'Outsourcing engineer on international accounts. These are the four projects I am proudest of here.'}
@@ -1766,7 +1766,7 @@ const FPT_SCENE = {
       {cls:'h3', t:'project a'},
       {cls:'h2', t:'Internal Developer Platform'}]},
     {k:'reveal', id:'pa', track:1, w8:.9, items:[
-      {cls:'dim', t:'Japan customer · Platform Engineer'},
+      {cls:'dim', t:'Nissan Motor Co., Ltd · Platform Engineer'},
       {cls:'li', t:'Backstage portal — launch an AWS workload in ~1 hour'}
     ]},
     {k:'wire', from:['fpt','r'], to:['pa','l'], track:1, label:'A', head:'classic', w8:.5},
@@ -1777,30 +1777,30 @@ const FPT_SCENE = {
       {cls:'h3', t:'project b'},
       {cls:'h2', t:'Enterprise AWS Landing Zone'}]},
     {k:'reveal', id:'pb', track:2, w8:.9, items:[
-      {cls:'dim', t:'Germany customer · Cloud Engineer'},
+      {cls:'dim', t:'Covestro AG · Cloud Engineer'},
       {cls:'li', t:'1,000+ accounts, global and China partitions'}
     ]},
     {k:'wire', from:['fpt','r'], to:['pb','l'], track:2, label:'B', head:'classic', w8:.5},
 
-    {k:'rect', id:'pc', track:3, x:570, y:428, w:540, h:144, st:'green',
+    {k:'rect', id:'pc', track:3, x:570, y:428, w:540, h:144, st:'purple',
      shape:'cut', cls:'shadow', w8:.8},
     {k:'type', id:'pc', track:3, w8:1, lines:[
       {cls:'h3', t:'project c'},
-      {cls:'h2', t:'CI/CD Governance & DevSecOps'}]},
+      {cls:'h2', t:'AI Platform for M&A on AWS'}]},
     {k:'reveal', id:'pc', track:3, w8:.9, items:[
-      {cls:'dim', t:'Singapore customer · DevOps Engineer'},
-      {cls:'li', t:'Jenkins shared libraries, seed jobs, security gates'}
+      {cls:'dim', t:'RWE AG · DevOps / Cloud Engineer'},
+      {cls:'li', t:'Claude on Bedrock, an MCP gateway, all as Terraform'}
     ]},
     {k:'wire', from:['fpt','r'], to:['pc','l'], track:3, label:'C', head:'classic', w8:.5},
 
-    {k:'rect', id:'pd', track:0, x:570, y:594, w:540, h:144, st:'purple',
+    {k:'rect', id:'pd', track:0, x:570, y:594, w:540, h:144, st:'green',
      shape:'cut', cls:'shadow', w8:.8},
     {k:'type', id:'pd', track:0, w8:1, lines:[
       {cls:'h3', t:'project d'},
-      {cls:'h2', t:'AI Platform for M&A on AWS'}]},
+      {cls:'h2', t:'CI/CD Governance & DevSecOps'}]},
     {k:'reveal', id:'pd', track:0, w8:.9, items:[
-      {cls:'dim', t:'Germany customer · DevOps / Cloud Engineer'},
-      {cls:'li', t:'Claude on Bedrock, an MCP gateway, all as Terraform'}
+      {cls:'dim', t:'IAG · DevOps Engineer'},
+      {cls:'li', t:'Jenkins shared libraries, seed jobs, security gates'}
     ]},
     {k:'wire', from:['fpt','r'], to:['pd','l'], track:0, label:'D', head:'classic', w8:.5}
   ]
@@ -1896,7 +1896,7 @@ const SCENES = [
       /* one line, two colours — see `segs` in the type step */
       {cls:'h1', segs:[{t:'Lỗ Hoàng Tiến Đạt', cls:'hl'},{t:' - '},{t:'David'}]},
       {cls:'h2',  t:'DevSecOps / Cloud / Platform Engineer'},
-      {cls:'dim', t:'Hanoi, Vietnam · UTC+7\nComputer Engineering, SOICT–HUST K66'}
+      {cls:'dim', t:'Hanoi, Vietnam · UTC+7\nComputer Engineering, SOICT–HUST'}
     ]},
     {k:'reveal', id:'hero', track:1, w8:1.3, items:[
       {cls:'p', t:'I draw the architecture, then I build it, then I keep it boring.'},
@@ -1952,12 +1952,12 @@ const SCENES = [
   id:'education', name:'Education & certs', len:2.8, vw:1180, vh:774,
   steps:[
     {k:'rect', id:'edu', track:0, x:70, y:88, w:640, h:268, st:'blue', shape:'container',
-     cap:'education', meta:'B.Eng · 2021 — 2025', w8:.9},
+     cap:'education', meta:'B.Eng', w8:.9},
     {k:'type', id:'edu', track:0, w8:1.5, lines:[
       {cls:'h2', t:'Hanoi University of Science & Technology'}]},
     {k:'reveal', id:'edu', track:0, w8:1.4, items:[
       {cls:'icrow', html:['HUST','SOICT']},
-      {cls:'p', t:'B.Eng — Computer Engineering (IT2), K66'},
+      {cls:'p', t:'B.Eng — Computer Engineering (IT2)'},
       {cls:'dim', t:'School of Information & Communication Technology · Hanoi, Vietnam'}
     ]},
 
@@ -1966,7 +1966,7 @@ const SCENES = [
      ic:'excellent graduate', w8:.8},
     {k:'type', id:'hon', track:0, w8:.9, lines:[
       {cls:'h3', t:'graduation honours'},
-      {cls:'h2', t:'Excellent Graduate · CPA 3.75/4.0'}]},
+      {cls:'h2', t:'Excellent Graduate · GPA 3.75/4.0'}]},
     {k:'reveal', id:'hon', track:0, w8:1, items:[
       {cls:'dim', t:'Tốt nghiệp xuất sắc · medal awarded by HUST, 2025'},
       {cls:'li',  t:'3 × Academic Achievement Scholarship, grade Excellent'}
@@ -2023,35 +2023,35 @@ FPT_SCENE,
   /* Scores were invented — nobody can honestly put a number on their own
      Terraform. Each shelf just names the tools I would actually defend in
      an interview, and the shelf it sits on is the claim. */
-  id:'skills', name:'Toolbox', len:2.8, vw:1180, vh:700,
+  id:'skills', name:'Toolbox', len:2.8, vw:1180, vh:728,
   steps:[
-    {k:'rect', id:'g1', mo:1, track:0, x:70, y:84, w:500, h:212, st:'blue', shape:'container',
+    {k:'rect', id:'g1', mo:1, track:0, x:70, y:84, w:500, h:240, st:'blue', shape:'container',
      cap:'cloud &amp; landing zone', meta:'core', ic:'aws', sel:1, dash:'d-dot', w8:.8},
     {k:'reveal', id:'g1', track:0, w8:1.6, items:[
       {cls:'chips', html:['AWS','Control Tower','Organizations','AFT','Terraform',
         'CloudFormation','Transit Gateway','VPC','IPAM','EC2','ECS','EKS']}
     ]},
-    {k:'rect', id:'g3', mo:3, track:0, x:70, y:324, w:500, h:200, st:'orange', shape:'container',
+    {k:'rect', id:'g3', mo:3, track:0, x:70, y:352, w:500, h:200, st:'orange', shape:'container',
      cap:'observability &amp; ops', meta:'core', ic:'prometheus', cls:'dotted', w8:.8},
     {k:'reveal', id:'g3', track:0, w8:1.3, items:[
       {cls:'chips', html:['CloudWatch','Prometheus','Grafana','Fluent Bit',
         'OpenTelemetry','CloudTrail','Config','Systems Manager']}
     ]},
 
-    {k:'rect', id:'g2', mo:2, track:1, x:610, y:84, w:500, h:212, st:'purple', shape:'container',
+    {k:'rect', id:'g2', mo:2, track:1, x:610, y:84, w:500, h:240, st:'purple', shape:'container',
      cap:'platform &amp; delivery', meta:'core', ic:'github actions', w8:.8},
     {k:'reveal', id:'g2', track:1, w8:1.6, items:[
       {cls:'chips', html:['Backstage','GitHub Actions','Jenkins','GitLab','Bitbucket',
-        'Docker','Kubernetes','Nexus','TypeScript','Python','Ansible']}
+        'Docker','Kubernetes','Helm','Argo CD','Nexus','TypeScript','Python','Ansible']}
     ]},
-    {k:'rect', id:'g4', mo:4, track:1, x:610, y:324, w:500, h:200, st:'green', shape:'container',
+    {k:'rect', id:'g4', mo:4, track:1, x:610, y:352, w:500, h:200, st:'green', shape:'container',
      cap:'security &amp; governance', meta:'in every change', cls:'group', w8:.8},
     {k:'reveal', id:'g4', track:1, w8:1.6, items:[
       {cls:'chips', html:['IAM','IAM Identity Center','SCP','Security Hub','GuardDuty',
         'Inspector','Macie','Secrets Manager','Checkov','SonarQube']}
     ]},
 
-    {k:'rect', id:'g5', mo:5, track:0, x:70, y:564, w:1040, h:104, st:'yellow', shape:'container',
+    {k:'rect', id:'g5', mo:5, track:0, x:70, y:592, w:1040, h:104, st:'yellow', shape:'container',
      cap:'ai tooling', meta:'daily', ic:'claude code', cls:'hair', w8:.8},
     {k:'reveal', id:'g5', track:0, w8:1.3, items:[
       {cls:'chips', html:['Claude','GitHub Copilot','Codex','Antigravity','OpenRouter']}
@@ -2080,7 +2080,7 @@ FPT_SCENE,
 
     {k:'rect', id:'cv', mo:3, track:0, x:620, y:104, w:480, h:90, st:'purple',
      shape:'cut', cls:'shadow', ic:'cv',
-     href:'https://github.com/tiendatdev94/dat94-03.cv/blob/main/david.pdf', w8:.6},
+     href:'https://tiendatdev94.github.io/cv/', w8:.6},
     {k:'type', id:'cv', track:0, w8:.9, lines:[
       {cls:'h3', t:'cv'},{cls:'mono', t:'david.pdf'}]},
     {k:'wire', from:['dec','r'], to:['cv','l'], track:0, label:'the cv', head:'open', w8:.4},
