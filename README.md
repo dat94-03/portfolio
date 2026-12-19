@@ -48,7 +48,9 @@ Two rules shape the whole interaction:
 
 ## Things worth clicking
 
-- **The Shapes panel** — the left rail is a real shape library: ~160 tools in
+- **The Shapes panel** — collapsed by default; the `Shapes` tab on the left
+  edge opens it, and that choice is remembered. It is a real shape library:
+  ~160 tools in
   ten shelves, with the whole AWS set on one of them. Drag one onto the canvas
   and it becomes part of that page's drawing — in canvas coordinates, so it
   scales with the document zoom and is still there when you scroll back. Drag

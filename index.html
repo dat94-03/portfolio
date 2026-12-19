@@ -3418,7 +3418,10 @@ document.getElementById('introCard').onclick = ()=>
 
   let wasOpen = null;
   try{ wasOpen = localStorage.getItem(K_OPEN); }catch(e){}
-  setOpen(!NARROW && wasOpen !== '0', false);
+  /* Collapsed by default: the canvas is the point, and the panel costs it
+     184px of width. Opening it is remembered, so anyone who wants the shape
+     library keeps it; a first-time visitor sees the diagram. */
+  setOpen(!NARROW && wasOpen === '1', false);
 })();
 
 layout();
