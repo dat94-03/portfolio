@@ -1,6 +1,6 @@
 name: Deploy portfolio to GitHub Pages
 
-# Deploys to a *project* site (dat94-03.github.io/portfolio/). The site is
+# Deploys to a *project* site (tiendatdev94.github.io/portfolio/). The site is
 # plain static HTML — no framework, no build step — so the repository root is
 # uploaded as-is instead of a compiled `dist/`. Every asset path in index.html
 # is relative, which is what lets it work from a sub-path.
